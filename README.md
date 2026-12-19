@@ -46,7 +46,7 @@ puts the build live, as long as `main` hasn't moved on meanwhile. Vercel's own G
 off (`site/vercel.json`), so nothing unchecked deploys. Once per app:
 
 1. `cd site && npx vercel link` (creates the Vercel project; set its root directory to `site`).
-   Builds run in `fra1` (Frankfurt, `regions` in `site/vercel.json`); pick the region
+   Server code runs in `fra1` (Frankfurt, `regions` in `site/vercel.json`); pick the region
    nearest the app's users.
 2. In GitHub, add an environment `production` with the secrets `VERCEL_TOKEN`,
    `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (the last two are in `site/.vercel/project.json`).

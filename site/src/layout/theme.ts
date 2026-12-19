@@ -12,7 +12,7 @@ export const themeScript = `(function(){var t=null;try{t=localStorage.getItem("$
 // wins over whatever storage still holds.
 let unstored: Theme | null = null;
 
-export function storedTheme(): Theme {
+export function chosenTheme(): Theme {
   if (unstored) return unstored;
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -27,8 +27,8 @@ function paint(theme: Theme): void {
   document.documentElement.classList.toggle("dark", dark);
 }
 
-export function paintStoredTheme(): void {
-  paint(storedTheme());
+export function paintChosenTheme(): void {
+  paint(chosenTheme());
 }
 
 export function applyTheme(theme: Theme): void {
@@ -47,7 +47,7 @@ export function applyTheme(theme: Theme): void {
 export function subscribeToTheme(onChange: () => void): () => void {
   const system = matchMedia(DARK_QUERY);
   const repaint = () => {
-    paintStoredTheme();
+    paintChosenTheme();
     onChange();
   };
   window.addEventListener(THEME_CHANGED, onChange);

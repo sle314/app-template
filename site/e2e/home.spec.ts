@@ -10,9 +10,11 @@ test("the home page counts clicks and switches theme", async ({ page }) => {
   await page.getByRole("button", { name: t("home.click") }).click();
   await expect(page.getByText(t("home.count", { count: 1 }))).toBeVisible();
 
+  const html = page.locator("html");
   await page.getByRole("button", { name: t("theme.toggle", { current: "system" }) }).click();
+  await expect(html).not.toHaveClass(/dark/);
   await page.getByRole("button", { name: t("theme.toggle", { current: "light" }) }).click();
-  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(html).toHaveClass(/dark/);
 });
 
 test("an unknown address shows the not-found page", async ({ page }) => {

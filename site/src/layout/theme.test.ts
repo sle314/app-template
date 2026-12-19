@@ -18,7 +18,7 @@ function fakeStorage(saved: Record<string, string>, { writable }: { writable: bo
 
 const toggleDark = vi.fn();
 
-// A fresh module per test, since the page-only choice is module state.
+// A fresh module per load, like a new page: the page-only choice is module state.
 async function loadTheme(storage: object): Promise<ThemeModule> {
   vi.resetModules();
   vi.stubGlobal("localStorage", storage);
@@ -34,23 +34,27 @@ beforeEach(() => {
 });
 
 describe("theme", () => {
-  it("saves a choice and reads it back", async () => {
+  it("saves a choice and reads it back on the next page", async () => {
     const storage = fakeStorage({}, { writable: true });
-    const theme = await loadTheme(storage);
-    theme.applyTheme("dark");
-    expect(storage.items.get("theme")).toBe("dark");
-    expect(theme.storedTheme()).toBe("dark");
+    (await loadTheme(storage)).applyTheme("dark");
+    expect((await loadTheme(storage)).chosenTheme()).toBe("dark");
+  });
+
+  it("forgets the saved choice when set back to system", async () => {
+    const storage = fakeStorage({ theme: "dark" }, { writable: true });
+    (await loadTheme(storage)).applyTheme("system");
+    expect(storage.items.has("theme")).toBe(false);
   });
 
   it("keeps a choice storage refused to save over the one it still holds", async () => {
     const theme = await loadTheme(fakeStorage({ theme: "light" }, { writable: false }));
     theme.applyTheme("dark");
-    expect(theme.storedTheme()).toBe("dark");
+    expect(theme.chosenTheme()).toBe("dark");
     expect(toggleDark).toHaveBeenLastCalledWith("dark", true);
   });
 
   it("falls back to the system theme when storage can't be read", async () => {
     const theme = await loadTheme({ getItem: refused });
-    expect(theme.storedTheme()).toBe("system");
+    expect(theme.chosenTheme()).toBe("system");
   });
 });

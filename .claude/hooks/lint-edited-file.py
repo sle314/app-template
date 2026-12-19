@@ -46,7 +46,13 @@ def main() -> int:
         return 1
     for step in steps:
         # Fixed tool commands; the edited path is only ever an argument.
-        result = subprocess.run(step, cwd=cwd, capture_output=True, text=True, check=False)  # noqa: S603
+        try:
+            result = subprocess.run(  # noqa: S603
+                step, cwd=cwd, capture_output=True, text=True, check=False
+            )
+        except FileNotFoundError:
+            sys.stderr.write(f"Not linted: {step[0]} isn't on PATH\n")
+            return 1
         if result.returncode != 0:
             sys.stderr.write(
                 f"Lint found problems in {path.relative_to(ROOT)}; fix them now:\n"
