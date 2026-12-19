@@ -36,6 +36,12 @@ def main() -> int:
     if plan is None:
         return 0
     cwd, steps = plan
+    if not (cwd / "node_modules").is_dir():
+        # Exit 1 shows the user, without blocking the agent on a lint failure that isn't one.
+        sys.stderr.write(
+            f"Not linted: dependencies aren't installed; run pnpm install in {cwd.name}/\n"
+        )
+        return 1
     for step in steps:
         # Fixed tool commands; the edited path is only ever an argument.
         result = subprocess.run(step, cwd=cwd, capture_output=True, text=True, check=False)  # noqa: S603

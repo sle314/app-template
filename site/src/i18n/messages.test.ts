@@ -10,4 +10,9 @@ describe("messages", () => {
     expect(t("home.count", { count: 1 })).toBe("Clicked 1 time");
     expect(t("home.count", { count: 1200 })).toBe("Clicked 1,200 times");
   });
+
+  it("names the current theme on the toggle", () => {
+    expect(t("theme.toggle", { current: "dark" })).toBe("Change theme: Dark theme");
+    expect(t("theme.toggle", { current: "system" })).toBe("Change theme: System theme");
+  });
 });

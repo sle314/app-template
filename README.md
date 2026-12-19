@@ -10,8 +10,9 @@ follow.
 In Claude Code, `/new-app <name>` does all of this. By hand:
 
 ```sh
-cp -R ~/dev/app-template ~/dev/<name> && cd ~/dev/<name>
-rm -rf .git site/node_modules site/.next && git init -b main
+# Committed files only, so no .vercel link, .env file or build output comes along.
+mkdir ~/dev/<name> && git -C ~/dev/app-template archive HEAD | tar -x -C ~/dev/<name>
+cd ~/dev/<name> && git init -b main
 # rename: "app-template" in site/package.json and AGENTS.md, the site name and description
 # in site/messages/en.json; rewrite this README's opening for the new app
 cd site && pnpm install && cd .. && uvx prek install
@@ -45,5 +46,7 @@ puts the build live, as long as `main` hasn't moved on meanwhile. Vercel's own G
 off (`site/vercel.json`), so nothing unchecked deploys. Once per app:
 
 1. `cd site && npx vercel link` (creates the Vercel project; set its root directory to `site`).
+   Builds run in `fra1` (Frankfurt, `regions` in `site/vercel.json`); pick the region
+   nearest the app's users.
 2. In GitHub, add an environment `production` with the secrets `VERCEL_TOKEN`,
    `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (the last two are in `site/.vercel/project.json`).

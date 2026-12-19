@@ -4,7 +4,7 @@
     "description": "A starting point for a new app."
   },
   "theme": {
-    "toggle": "Change theme: {current}",
+    "toggle": "Change theme: {current, select, light {Light theme} dark {Dark theme} other {System theme}}",
     "system": "System theme",
     "light": "Light theme",
     "dark": "Dark theme"

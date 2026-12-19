@@ -24,6 +24,7 @@ or {
     $function <: r"(?s)async\b.*",
     register_diagnostic(span=$function, message="Load data in the component, not its style file")
   },
+  // Database modules, named as in docs/how-we-build.md "When an app needs more".
   JsModuleSource() as $source where {
     $source <: r"[\"'](?:.*/db(?:/.*)?|.*/queries)[\"']",
     register_diagnostic(span=$source, message="Load data in the component, not its style file")
