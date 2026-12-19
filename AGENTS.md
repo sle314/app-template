@@ -23,9 +23,10 @@ pnpm build && pnpm e2e          # Playwright, against a production build
 
 Commit hooks (prek: Biome, tsc) only format and lint; the pre-push hook adds the tests and
 Semgrep; the build and e2e run in CI and `scripts/check.sh`. Never skip a hook.
-`.claude/settings.json` blocks reading real `.env` files and `git push`; don't work around
-them, ask. After each edit, `.claude/hooks/lint-edited-file.py` formats and lints that file
-and hands back what it can't fix: fix it before moving on.
+`.claude/settings.json` blocks reading and editing real `.env` files (`.env`, `.env.local`,
+`.env.*.local`, `.env.production`, `.env.development`, `.env.test`) and `git push`; don't
+work around them, ask. After each edit, `.claude/hooks/lint-edited-file.py` formats and
+lints that file and hands back what it can't fix: fix it before moving on.
 
 `site/AGENTS.md` is written by `next dev`; leave it as it is. This Next.js is newer than
 most training data: read `site/node_modules/next/dist/docs/` before using a Next API.
@@ -41,6 +42,8 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 - Every interface text in `site/messages/en.json` (ICU, next-intl; the Biome rule in
   `site/lint/interface-text.grit` rejects literal words in JSX); light and dark themes;
   pages work on phones; loading states for anything fetched.
+- A `"use client"` component that reads a message namespace needs it in `CLIENT_NAMESPACES`
+  (`site/src/i18n/index.ts`), or it gets no text in the browser; a unit test checks.
 - Outside services go through one small client module per service (timeouts, errors turned
   into typed results), never `fetch` scattered through components. Tests never call real
   services.

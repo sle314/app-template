@@ -5,6 +5,8 @@ Exit code 2 makes Claude Code show stderr to the agent, so it fixes problems as 
 instead of meeting them all at the commit hook.
 """
 
+from __future__ import annotations
+
 import json
 import os
 import subprocess

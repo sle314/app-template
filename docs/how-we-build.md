@@ -95,8 +95,8 @@ say plainly what they ran and what they didn't.
   training data. Leave it alone.
 - `docs/comment-style.md` is pointed at, never summarized. A summary drifts from the
   source.
-- `.claude/settings.json` blocks reading `.env` files and `git push`. Pushing is something
-  you ask for.
+- `.claude/settings.json` blocks reading and editing real `.env` files and `git push`.
+  Pushing is something you ask for.
 - No AI attribution in commits.
 - Project skills go in `.claude/skills/<name>/SKILL.md` once there's a repeatable task worth
   one, for example on-air's `add-migration` and `add-site-query`. List them in `AGENTS.md`

@@ -35,9 +35,9 @@ pnpm dev            # http://localhost:3000
 | Command | Does |
 |---|---|
 | `pnpm check` | Biome, TypeScript, Vitest |
-| `pnpm build && pnpm e2e` | Playwright against a production build |
+| `pnpm build && pnpm e2e` | Playwright against a production build (once per machine first: `pnpm exec playwright install chromium`) |
 | `pnpm format` | Biome fixes |
-| `scripts/check.sh` | everything CI runs (`--quick` skips build and e2e) |
+| `scripts/check.sh` | everything CI runs, installing Playwright's Chromium if needed (`--quick` skips build and e2e) |
 
 ## Deploy
 
@@ -50,3 +50,5 @@ off (`site/vercel.json`), so nothing unchecked deploys. Once per app:
    nearest the app's users.
 2. In GitHub, add an environment `production` with the secrets `VERCEL_TOKEN`,
    `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (the last two are in `site/.vercel/project.json`).
+   A private repo on GitHub Free gets no environment secrets: add the three as repository
+   secrets instead. The workflow reads either.

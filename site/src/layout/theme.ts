@@ -6,7 +6,7 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
 const THEME_CHANGED = "themechange";
 
 /** Runs in <head> before the first paint, so a stored or system dark theme never flashes light. */
-export const themeScript = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");var d=t==="dark"||(t!=="light"&&matchMedia("${DARK_QUERY}").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
+export const themeScript = `(function(){var t=null;try{t=localStorage.getItem("${STORAGE_KEY}")}catch(e){}var d=t==="dark"||(t!=="light"&&matchMedia("${DARK_QUERY}").matches);document.documentElement.classList.toggle("dark",d)})()`;
 
 // Where storage is refused (some private modes), the choice lasts for this page only.
 let unstored: Theme = "system";
@@ -25,6 +25,10 @@ function paint(theme: Theme): void {
   document.documentElement.classList.toggle("dark", dark);
 }
 
+export function paintStoredTheme(): void {
+  paint(storedTheme());
+}
+
 export function applyTheme(theme: Theme): void {
   unstored = theme;
   try {
@@ -41,7 +45,7 @@ export function applyTheme(theme: Theme): void {
 export function subscribeToTheme(onChange: () => void): () => void {
   const system = matchMedia(DARK_QUERY);
   const repaint = () => {
-    paint(storedTheme());
+    paintStoredTheme();
     onChange();
   };
   window.addEventListener(THEME_CHANGED, onChange);
