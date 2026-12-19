@@ -107,10 +107,11 @@ say plainly what they ran and what they didn't.
 - **A database.** Follow on-air:
   - Postgres in `compose.yaml` on its own port.
   - One writer: the pipeline or the backend owns the schema, written as plain numbered SQL
-    migrations. The site reads as a read-only login through Drizzle, with the schema pulled
-    (`db:pull`, `db:check`), never written.
-  - Each query has a `*.db.test.ts` against a throwaway database, as a second Vitest
-    project.
+    migrations. The site reads as a read-only login through Drizzle (`src/db/`), with the
+    schema pulled (`db:pull`, `db:check`), never written.
+  - Each feature's queries live in `<feature>/queries.ts`, with a `queries.db.test.ts`
+    against a throwaway database, as a second Vitest project. Style files may import
+    neither (`site/lint/style-file.grit`).
   - `.claude/hooks/guard-sql.py` blocks destructive SQL against the dev database.
 - **A Python part.** Follow on-air's `pipeline/`:
   - uv with `required-version`; ruff format and check; `ty`; pytest.
@@ -120,10 +121,10 @@ say plainly what they ran and what they didn't.
   - FastAPI with the committed `openapi.json` as the contract.
   - A generated TypeScript client, rebuilt by dev and build.
   - CI that fails on breaking contract changes.
-- **Secrets.** Add them to `site/.env.example` with a comment, to the Vercel project, and
-  to the GitHub `production` environment if the build needs them. `NEXT_PUBLIC_*` values are
-  baked in at build time, so if one is missing in production the deploy succeeds and the
-  site breaks.
+- **Secrets.** Add them to `site/.env.example` with a comment and to the Vercel project,
+  where the deploy builds. CI's own build (`site.yml`) gets none of them, so the app has to
+  build without them. `NEXT_PUBLIC_*` values are baked in at build time, so if one is
+  missing in Vercel the deploy succeeds and the site breaks.
 
 ## Deliberately left out
 

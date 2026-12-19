@@ -21,7 +21,7 @@ pnpm check                      # Biome, TypeScript, Vitest
 pnpm build && pnpm e2e          # Playwright, against a production build
 ```
 
-Commit hooks (prek: Biome, tsc) only format and lint; the pre-push hook adds the tests and
+Commit hooks (prek: Biome, tsc) only format, lint and type-check; the pre-push hook adds the tests and
 Semgrep; the build and e2e run in CI and `scripts/check.sh`. Never skip a hook.
 `.claude/settings.json` blocks reading and editing real `.env` files (`.env`, `.env.local`,
 `.env.*.local`, `.env.production`, `.env.development`, `.env.test`) and `git push`; don't

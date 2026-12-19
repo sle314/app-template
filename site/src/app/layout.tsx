@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const messages = await getMessages();
+  const messages = clientMessages(await getMessages());
   return (
     <RootHtml sans={sans} mono={mono}>
       <head>
@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <RootBody>
-        <NextIntlClientProvider messages={clientMessages(messages)}>
+        <NextIntlClientProvider messages={messages}>
           <SiteHeader />
           <RootMain>{children}</RootMain>
         </NextIntlClientProvider>
