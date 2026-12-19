@@ -13,5 +13,5 @@ extra=()
 
 # As the checkout's owner, so git inside the container lists the tracked files.
 exec docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
-  --volume "$root:/src:ro" "${extra[@]}" --workdir /src "$image" \
+  --volume "$root:/src:ro" ${extra[@]+"${extra[@]}"} --workdir /src "$image" \
   semgrep scan --config p/default --metrics off --error

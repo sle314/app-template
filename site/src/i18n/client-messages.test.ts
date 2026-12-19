@@ -23,4 +23,11 @@ describe("client messages", () => {
     const missing = namespacesRead.filter((namespace) => !sent.has(namespace));
     expect(missing).toEqual([]);
   });
+
+  it("never import all the messages, which would send every namespace", () => {
+    const importingAll = clientFiles.filter((code) =>
+      /messages\/en\.json["']|@\/i18n\/messages["']/.test(code),
+    );
+    expect(importingAll).toEqual([]);
+  });
 });

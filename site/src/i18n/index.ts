@@ -1,8 +1,6 @@
-import type messages from "../../messages/en.json";
+import type { Messages } from "./messages";
 
 export const locale = "en";
-
-type Messages = typeof messages;
 
 /** The namespaces `"use client"` components read: only these are sent to the browser. */
 export const CLIENT_NAMESPACES = [

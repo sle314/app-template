@@ -14,11 +14,6 @@
     "body": "There is nothing at this address.",
     "home": "Back to the start"
   },
-  "error": {
-    "title": "Something went wrong",
-    "body": "The page could not be loaded. Try again in a moment.",
-    "retry": "Try again"
-  },
   "home": {
     "title": "Hello",
     "body": "Replace this page with the app.",

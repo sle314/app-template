@@ -20,12 +20,12 @@ them.
 | Framework | Next.js 16 (App Router, `cacheComponents`), React 19 | Server rendering when needed; static pages for free when not. Every app has the same shape. |
 | Styling | Tailwind 4, `globals.css` theme tokens (light + dark) | No config file; tokens shared with shadcn. |
 | Components | shadcn/ui, `base-nova` style on **Base UI** | Primitives are copied into `src/shared/ui` and owned, not imported. Base UI rather than Radix. |
-| Text | next-intl, `messages/en.json`, ICU plurals | Every word is in one file, so copy is easy to review and to translate. |
+| Text | next-intl, `messages/en.json`, ICU plurals | Every word is in one file (the root error page's in `messages/en/error.json`, so it can load them alone), so copy is easy to review and to translate. |
 | Lint and format | Biome, plus GritQL plugins in `site/lint/` | One fast tool. The plugins enforce the component rules below. |
 | Types | TypeScript 7, strict, `noUncheckedIndexedAccess` | No `any`, no ignores. |
 | Unit tests | Vitest | Each `*.test.ts` sits beside its code. |
 | Browser tests | Playwright against `next start` (a production build) | Tests what ships. Outside services are faked with `page.route`. |
-| Packages | pnpm 12 (pinned), Node 26 (`.node-version`) | Exact versions; a 7-day `minimumReleaseAge` in `pnpm-workspace.yaml`, which Semgrep's rules require. |
+| Packages | pnpm 12 (pinned), Node 26 (`.node-version`, and `mise.toml` for mise) | Exact versions; a 7-day `minimumReleaseAge` in `pnpm-workspace.yaml`, which Semgrep's rules require. |
 | Hosting | Vercel, deployed from GitHub Actions | Nothing unchecked goes live. |
 
 ## Layout
@@ -43,7 +43,7 @@ scripts/semgrep.sh   Semgrep's default rules, pinned image
 .claude/             settings (deny .env and git push) and the lint-on-edit hook
 .github/             site CI, Semgrep, deploy, security-only Dependabot
 site/                the Next.js app
-  messages/en.json
+  messages/          interface text (en.json; en/error.json for the root error page)
   lint/*.grit        component-file, style-file and interface-text rules (+ their tests)
   e2e/               Playwright specs
   src/app/           routes only: load data, compose the page
@@ -95,8 +95,9 @@ say plainly what they ran and what they didn't.
   training data. Leave it alone.
 - `docs/comment-style.md` is pointed at, never summarized. A summary drifts from the
   source.
-- `.claude/settings.json` blocks reading and editing real `.env` files and `git push`.
-  Pushing is something you ask for.
+- `.claude/settings.json` denies Claude's Read and Edit tools on real `.env` files, and
+  `git push`. A shell command can still read the `.env` files: it guards against accidents,
+  it is not a wall. Pushing is something you ask for.
 - No AI attribution in commits.
 - Project skills go in `.claude/skills/<name>/SKILL.md` once there's a repeatable task worth
   one, for example on-air's `add-migration` and `add-site-query`. List them in `AGENTS.md`

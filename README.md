@@ -5,6 +5,16 @@ next-intl, Biome, Vitest and Playwright, checked in CI and deployed to Vercel fr
 Actions. `docs/how-we-build.md` explains every choice; `AGENTS.md` is the rulebook agents
 follow.
 
+## Requirements
+
+- Node 26: with [mise](https://mise.jdx.dev), the committed `mise.toml` selects it in this
+  folder without any user config (`mise trust && mise install` once per checkout). CI and
+  Vercel read `.node-version`; change both together.
+- pnpm 12, pinned in `site/package.json`. Node 26 no longer bundles corepack, so
+  `npm install -g corepack && corepack enable` provides it.
+- Docker, for Semgrep.
+- uv, for prek, the git hook runner.
+
 ## Start a new app
 
 In Claude Code, `/new-app <name>` does all of this. By hand:
@@ -21,10 +31,6 @@ git add -A && git commit -m "Start <name> from app-template"
 ```
 
 ## Run it
-
-Requires Node 26 (`.node-version`), pnpm 12 (pinned in `site/package.json`; Node 26 no
-longer bundles corepack, so `npm install -g corepack && corepack enable` provides it), Docker
-(for Semgrep) and uv (for prek, the git hook runner).
 
 ```sh
 cd site
