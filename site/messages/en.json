@@ -1,0 +1,28 @@
+{
+  "site": {
+    "name": "App template",
+    "description": "A starting point for a new app."
+  },
+  "theme": {
+    "toggle": "Change theme: {current}",
+    "system": "System theme",
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "notFound": {
+    "title": "Not found",
+    "body": "There is nothing at this address.",
+    "home": "Back to the start"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "The page could not be loaded. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "home": {
+    "title": "Hello",
+    "body": "Replace this page with the app.",
+    "count": "{count, plural, =0 {Not clicked yet} one {Clicked # time} other {Clicked # times}}",
+    "click": "Click"
+  }
+}

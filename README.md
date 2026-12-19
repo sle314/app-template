@@ -1,0 +1,48 @@
+# app-template
+
+A starting point for a new web app: Next.js 16, React 19, Tailwind 4, shadcn/ui on Base UI,
+next-intl, Biome, Vitest and Playwright, checked in CI and deployed to Vercel from GitHub
+Actions. `docs/how-we-build.md` explains every choice; `AGENTS.md` is the rulebook agents
+follow.
+
+## Start a new app
+
+In Claude Code, `/new-app <name>` does all of this. By hand:
+
+```sh
+cp -R ~/dev/app-template ~/dev/<name> && cd ~/dev/<name>
+rm -rf .git site/node_modules site/.next && git init -b main
+# rename: "app-template" in site/package.json and AGENTS.md, and the site name in
+# site/messages/en.json
+cd site && pnpm install && cd .. && uvx prek install
+scripts/check.sh --quick
+git add -A && git commit -m "Start <name> from app-template"
+```
+
+## Run it
+
+Requires Node 26 (`.node-version`), pnpm 12 (pinned in `site/package.json`; `corepack
+enable` provides it), Docker (for Semgrep) and uv (for prek, the git hook runner).
+
+```sh
+cd site
+pnpm install
+pnpm dev            # http://localhost:3000
+```
+
+| Command | Does |
+|---|---|
+| `pnpm check` | Biome, TypeScript, Vitest |
+| `pnpm build && pnpm e2e` | Playwright against a production build |
+| `pnpm format` | Biome fixes |
+| `scripts/check.sh` | everything CI runs (`--quick` skips build and e2e) |
+
+## Deploy
+
+A push to `main` runs the checks, then `.github/workflows/deploy.yml` builds on Vercel and
+puts the build live, as long as `main` hasn't moved on meanwhile. Vercel's own Git builds are
+off (`site/vercel.json`), so nothing unchecked deploys. Once per app:
+
+1. `cd site && npx vercel link` (creates the Vercel project; set its root directory to `site`).
+2. In GitHub, add an environment `production` with the secrets `VERCEL_TOKEN`,
+   `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (the last two are in `site/.vercel/project.json`).
