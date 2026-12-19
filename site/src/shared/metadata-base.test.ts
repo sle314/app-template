@@ -16,7 +16,7 @@ describe("parseSiteUrl", () => {
   });
 
   it.each(["example.org", "localhost:3000"])(
-    "warns and ignores %s, which has no scheme",
+    "warns and ignores %s, which is not an http(s) address",
     (value) => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       expect(parseSiteUrl(value)).toBeUndefined();

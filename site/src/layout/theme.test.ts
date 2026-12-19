@@ -77,7 +77,7 @@ const headScriptCases: [saved: Record<string, string>, systemDark: boolean, dark
 // The head script repeats the module's logic as a string, so a drift between them would flash.
 describe("head script", () => {
   it.each(headScriptCases)(
-    "paints saved %j with a dark system %s as the app does (dark: %s)",
+    "paints saved %j with system dark %s as the app does (dark: %s)",
     async (saved, systemDark, dark) => {
       const theme = await loadTheme(fakeStorage(saved, { writable: true }), { systemDark });
       new Function(theme.themeScript)();
