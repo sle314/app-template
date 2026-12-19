@@ -8,15 +8,17 @@ const THEME_CHANGED = "themechange";
 /** Runs in <head> before the first paint, so a stored or system dark theme never flashes light. */
 export const themeScript = `(function(){var t=null;try{t=localStorage.getItem("${STORAGE_KEY}")}catch(e){}var d=t==="dark"||(t!=="light"&&matchMedia("${DARK_QUERY}").matches);document.documentElement.classList.toggle("dark",d)})()`;
 
-// Where storage is refused (some private modes), the choice lasts for this page only.
-let unstored: Theme = "system";
+// A choice storage refused to save (private mode, quota full) lasts for this page only, and
+// wins over whatever storage still holds.
+let unstored: Theme | null = null;
 
 export function storedTheme(): Theme {
+  if (unstored) return unstored;
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     return stored === "light" || stored === "dark" ? stored : "system";
   } catch {
-    return unstored;
+    return "system";
   }
 }
 
@@ -30,12 +32,12 @@ export function paintStoredTheme(): void {
 }
 
 export function applyTheme(theme: Theme): void {
-  unstored = theme;
   try {
     if (theme === "system") localStorage.removeItem(STORAGE_KEY);
     else localStorage.setItem(STORAGE_KEY, theme);
+    unstored = null;
   } catch {
-    // Kept in `unstored` instead.
+    unstored = theme;
   }
   paint(theme);
   window.dispatchEvent(new Event(THEME_CHANGED));
