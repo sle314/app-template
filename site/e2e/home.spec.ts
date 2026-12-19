@@ -1,21 +1,22 @@
 import { expect, test } from "@playwright/test";
+import { createTranslator } from "next-intl";
 import messages from "../messages/en.json" with { type: "json" };
+
+const t = createTranslator({ locale: "en", messages });
 
 test("the home page counts clicks and switches theme", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: messages.home.title })).toBeVisible();
-  await page.getByRole("button", { name: messages.home.click }).click();
-  await expect(page.getByText("Clicked 1 time")).toBeVisible();
+  await expect(page.getByRole("heading", { name: t("home.title") })).toBeVisible();
+  await page.getByRole("button", { name: t("home.click") }).click();
+  await expect(page.getByText(t("home.count", { count: 1 }))).toBeVisible();
 
-  const html = page.locator("html");
-  const themeButton = page.getByRole("button", { name: /Change theme/ });
-  await themeButton.click(); // system → light
-  await themeButton.click(); // light → dark
-  await expect(html).toHaveClass(/dark/);
+  await page.getByRole("button", { name: t("theme.toggle", { current: "system" }) }).click();
+  await page.getByRole("button", { name: t("theme.toggle", { current: "light" }) }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
 test("an unknown address shows the not-found page", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: messages.notFound.title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t("notFound.title") })).toBeVisible();
 });

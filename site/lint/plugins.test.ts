@@ -65,6 +65,12 @@ const reported: Record<string, [message: string, source: string]> = {
     import { useState } from "react";
     export function Panel() { const [open] = useState(false); return <div hidden={open} />; }`,
   ],
+  "src/aliased-state.tsx": [
+    HOOK_IN_COMPONENT,
+    `
+    import { useState as s } from "react";
+    export function Panel() { const [open] = s(false); return <div hidden={open} />; }`,
+  ],
   "src/effect.tsx": [
     HOOK_IN_COMPONENT,
     `

@@ -44,6 +44,8 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   pages work on phones; loading states for anything fetched.
 - A `"use client"` component that reads a message namespace needs it in `CLIENT_NAMESPACES`
   (`site/src/i18n/index.ts`), or it gets no text in the browser; a unit test checks.
+  The test only sees files that start with `"use client"`: a component without it that a
+  client component imports needs its namespace added by hand.
 - Outside services go through one small client module per service (timeouts, errors turned
   into typed results), never `fetch` scattered through components. Tests never call real
   services.
@@ -84,7 +86,7 @@ as it needs a class; library parts such as Base UI's `Popover.Popup` too. `cn` o
 classes and doesn't resolve Tailwind conflicts, so a class that sets what the primitive
 already sets (its width, gap, padding) may silently lose: size a primitive from a wrapping
 element instead, and check the result in the browser. Add primitives
-with `pnpm dlx shadcn@latest add <name>` (they land in `src/shared/ui`). Route files load
+with `pnpm dlx shadcn@latest add <name>` (they land in `src/shared/ui`, any hook they bring in `src/shared`). Route files load
 their data; their markup follows the same rule, in `<feature>/<route>-page.style.tsx`
 beside its view functions in `<route>-page.helpers.ts`, imported only by that route's files
 (`layout/root.style.tsx`, the root layout's, also serves the root error and not-found
