@@ -47,11 +47,12 @@ jobs:
         with:
           persist-credentials: false
       # Until the Vercel secrets are set (README "Deploy"), the checks still run and nothing deploys.
+      # All three: with the token alone, `vercel deploy --yes` would link a project of its own.
       - name: Is this still the newest main, after waiting for the deploy before it?
         id: head
         run: |
-          if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::warning::No VERCEL_TOKEN in the production environment, so nothing was deployed"
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::The production environment lacks a Vercel secret, so nothing was deployed"
             echo "current=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -60,6 +61,8 @@ jobs:
           echo "current=$current" >> "$GITHUB_OUTPUT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       - if: steps.head.outputs.current == 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:

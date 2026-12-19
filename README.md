@@ -12,8 +12,8 @@ In Claude Code, `/new-app <name>` does all of this. By hand:
 ```sh
 cp -R ~/dev/app-template ~/dev/<name> && cd ~/dev/<name>
 rm -rf .git site/node_modules site/.next && git init -b main
-# rename: "app-template" in site/package.json and AGENTS.md, and the site name in
-# site/messages/en.json
+# rename: "app-template" in site/package.json and AGENTS.md, the site name and description
+# in site/messages/en.json; rewrite this README's opening for the new app
 cd site && pnpm install && cd .. && uvx prek install
 scripts/check.sh --quick
 git add -A && git commit -m "Start <name> from app-template"
@@ -21,8 +21,9 @@ git add -A && git commit -m "Start <name> from app-template"
 
 ## Run it
 
-Requires Node 26 (`.node-version`), pnpm 12 (pinned in `site/package.json`; `corepack
-enable` provides it), Docker (for Semgrep) and uv (for prek, the git hook runner).
+Requires Node 26 (`.node-version`), pnpm 12 (pinned in `site/package.json`; Node 26 no
+longer bundles corepack, so `npm install -g corepack && corepack enable` provides it), Docker
+(for Semgrep) and uv (for prek, the git hook runner).
 
 ```sh
 cd site
