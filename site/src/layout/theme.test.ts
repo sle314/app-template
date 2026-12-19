@@ -19,10 +19,10 @@ function fakeStorage(saved: Record<string, string>, { writable }: { writable: bo
 const toggleDark = vi.fn();
 
 // A fresh module per load, like a new page: the page-only choice is module state.
-async function loadTheme(storage: object): Promise<ThemeModule> {
+async function loadTheme(storage: object, { systemDark = false } = {}): Promise<ThemeModule> {
   vi.resetModules();
   vi.stubGlobal("localStorage", storage);
-  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  vi.stubGlobal("matchMedia", () => ({ matches: systemDark }));
   vi.stubGlobal("document", { documentElement: { classList: { toggle: toggleDark } } });
   vi.stubGlobal("window", { dispatchEvent: () => true });
   return import("@/layout/theme");
@@ -57,4 +57,27 @@ describe("theme", () => {
     const theme = await loadTheme({ getItem: refused });
     expect(theme.chosenTheme()).toBe("system");
   });
+});
+
+const headScriptCases: [saved: Record<string, string>, systemDark: boolean, dark: boolean][] = [
+  [{ theme: "dark" }, false, true],
+  [{ theme: "light" }, true, false],
+  [{}, true, true],
+  [{}, false, false],
+];
+
+// The head script repeats the module's logic as a string, so a drift between them would flash.
+describe("head script", () => {
+  it.each(headScriptCases)(
+    "paints saved %j with a dark system %s as the app does (dark: %s)",
+    async (saved, systemDark, dark) => {
+      const theme = await loadTheme(fakeStorage(saved, { writable: true }), { systemDark });
+      new Function(theme.themeScript)();
+      theme.paintChosenTheme();
+      expect(toggleDark.mock.calls).toEqual([
+        ["dark", dark],
+        ["dark", dark],
+      ]);
+    },
+  );
 });

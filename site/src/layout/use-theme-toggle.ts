@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { applyTheme, paintChosenTheme, chosenTheme, subscribeToTheme } from "@/layout/theme";
+import { applyTheme, chosenTheme, paintChosenTheme, subscribeToTheme } from "@/layout/theme";
 import { nextTheme } from "@/layout/theme-toggle.helpers";
 
 export function useThemeToggle() {
