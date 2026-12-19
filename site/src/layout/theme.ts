@@ -45,6 +45,9 @@ export function applyTheme(theme: Theme): void {
 
 /** Repaints and notifies on any change: the toggle, another tab, or the system theme. */
 export function subscribeToTheme(onChange: () => void): () => void {
+  // A root re-rendered on the client (after the error page's retry, or with the head script
+  // blocked) starts without the `dark` class.
+  paintChosenTheme();
   const system = matchMedia(DARK_QUERY);
   const repaint = () => {
     paintChosenTheme();

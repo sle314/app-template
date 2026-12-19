@@ -17,14 +17,15 @@ function fakeStorage(saved: Record<string, string>, { writable }: { writable: bo
 }
 
 const toggleDark = vi.fn();
+const listeners = { addEventListener: () => {}, removeEventListener: () => {} };
 
 // A fresh module per load, like a new page: the page-only choice is module state.
 async function loadTheme(storage: object, { systemDark = false } = {}): Promise<ThemeModule> {
   vi.resetModules();
   vi.stubGlobal("localStorage", storage);
-  vi.stubGlobal("matchMedia", () => ({ matches: systemDark }));
+  vi.stubGlobal("matchMedia", () => ({ matches: systemDark, ...listeners }));
   vi.stubGlobal("document", { documentElement: { classList: { toggle: toggleDark } } });
-  vi.stubGlobal("window", { dispatchEvent: () => true });
+  vi.stubGlobal("window", { dispatchEvent: () => true, ...listeners });
   return import("@/layout/theme");
 }
 
@@ -56,6 +57,13 @@ describe("theme", () => {
   it("falls back to the system theme when storage can't be read", async () => {
     const theme = await loadTheme({ getItem: refused });
     expect(theme.chosenTheme()).toBe("system");
+  });
+
+  it("paints the chosen theme as soon as something subscribes", async () => {
+    const theme = await loadTheme(fakeStorage({ theme: "dark" }, { writable: true }));
+    const unsubscribe = theme.subscribeToTheme(() => {});
+    expect(toggleDark).toHaveBeenLastCalledWith("dark", true);
+    unsubscribe();
   });
 });
 
