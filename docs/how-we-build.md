@@ -114,6 +114,28 @@ say plainly what they ran and what they didn't.
     against a throwaway database, as a second Vitest project. Style files may import
     neither (`site/lint/style-file.grit`).
   - `.claude/hooks/guard-sql.py` blocks destructive SQL against the dev database.
+  - **Split logins, always, without being asked.** Nothing runs as the host's owner login
+    (Neon's `neondb_owner`), which can also make roles and databases. A one-time script
+    (`pnpm db:logins`, run by the user as the owner) makes two logins and nothing else:
+    - a **migrator** that owns the tables and applies the migrations: the GitHub
+      `production` secret `MIGRATE_DATABASE_URL`, and `db:migrate` refuses any other login;
+    - the **site's login** with the least it needs (read-only like on-air, or `select`,
+      `insert`, `update`, `delete` on the app's tables like skywatch), never DDL, roles or
+      the migration record: `DATABASE_URL` in Vercel and `.env.local`.
+
+    Default privileges from the migrator give the site its rights on future tables; the
+    owner keeps `schema_migrations`. Running the script again resets both logins' rights and
+    sets new passwords, and it refuses logins made in the host's console. Neon takes role
+    passwords only in plaintext with 60 bits of entropy (`openssl rand -hex 20`). The owner's
+    and logins' addresses live in a git-ignored `site/.env.hosted`, denied to Claude in
+    `.claude/settings.json` and kept out of uploads by `.vercelignore`; once the site runs
+    on its own login, the user resets the owner's password. The deploy runs `db:migrate`
+    before the build and fails, rather than skip, when the secret is missing but an old one
+    is there. `scripts/db-check.sh` runs the setup in Docker as an owner made like Neon's
+    (not a superuser) and checks what each login must not be able to do.
+    skywatch is the reference: `site/src/accounts/logins.ts`, `site/db/logins.ts`,
+    `site/db/migrate.ts`, `scripts/db-check.sh`, and its README "Accounts database" for the
+    user's setup steps.
 - **A Python part.** Follow on-air's `pipeline/`:
   - uv with `required-version`; ruff format and check; `ty`; pytest.
   - Its own CI workflow, and `check.sh pipeline`.

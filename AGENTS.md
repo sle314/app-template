@@ -24,9 +24,9 @@ pnpm build && pnpm e2e          # Playwright, against a production build
 Commit hooks (prek: Biome, tsc) only format, lint and type-check; the pre-push hook adds the tests and
 Semgrep; the build and e2e run in CI and `scripts/check.sh`. Never skip a hook.
 `.claude/settings.json` denies Claude's Read and Edit tools on real `.env` files (`.env`,
-`.env.local`, `.env.*.local`, `.env.production`, `.env.development`, `.env.test`) and denies
-`git push`. A shell command can still read those files: the rule guards against accidents,
-it is not a wall. Don't work around it, ask. After each edit, `.claude/hooks/lint-edited-file.py` formats and
+`.env.local`, `.env.*.local`, `.env.production`, `.env.development`, `.env.test`,
+`.env.hosted`) and denies `git push`. A shell command can still read those files: the rule
+guards against accidents, it is not a wall. Don't work around it, ask. After each edit, `.claude/hooks/lint-edited-file.py` formats and
 lints that file and hands back what it can't fix: fix it before moving on.
 
 `site/AGENTS.md` is written by `next dev`; leave it as it is. This Next.js is newer than
