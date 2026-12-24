@@ -80,8 +80,17 @@ in `lint/plugins.test.ts`), so it holds up whether a person or an agent wrote th
 3. **On push (prek):** `scripts/check.sh site --quick` plus Semgrep.
 4. **CI (`site.yml`, `semgrep.yml`):** install from a frozen lockfile, the lint hook's tests
    (stdlib `unittest`, since there is no Python project), `biome ci`, types, Vitest, build,
-   Playwright. They also run weekly, so a drifting dependency or runner shows
-   up in quiet weeks.
+   Playwright. They also run weekly, so a drifting dependency or runner shows up in quiet
+   weeks. On pull requests and the weekly run, not before a deploy, an `audit` job runs
+   `pnpm audit --audit-level=high` (and `npm audit` for the deploy's Vercel CLI in
+   `.github/vercel`). It fails on a high or critical advisory in any dependency, dev tools
+   included, since they run next to CI's secrets. Fix one with an upgrade or an `overrides`
+   entry (pnpm's in `site/`, npm's in `.github/vercel/package.json`). A fix younger than the
+   7-day `minimumReleaseAge` can go into `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`
+   (the exact version, with a comment, removed once it is a week old). Only an advisory that
+   is reviewed and doesn't apply may be ignored, with `pnpm audit --ignore <GHSA>` (it writes
+   `audit.ignore` in `pnpm-workspace.yaml`) and a comment beside it giving the reason and a
+   date to look again.
 5. **Deploy (`deploy.yml`):** runs on push to `main` after all checks pass. It builds on
    Vercel without domains and promotes the build only if `main` hasn't moved meanwhile. The
    Vercel CLI comes from a committed lockfile (`.github/vercel/`), installed with `npm ci

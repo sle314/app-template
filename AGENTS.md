@@ -13,7 +13,7 @@ The dev site runs on port 3000. The user runs the dev site themselves.
 ## Commands
 
 `scripts/check.sh` runs everything CI runs, in order (`scripts/check.sh site`, `hooks` or
-`semgrep` for one part, `--quick` to leave out the build and browser tests). Run it before calling work done.
+`semgrep` for one part, `--quick` to leave out the audit, build and browser tests). Run it before calling work done.
 
 ```sh
 # site/
