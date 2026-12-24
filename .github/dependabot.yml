@@ -1,8 +1,20 @@
 version: 2
-# A limit of 0 turns off routine version bumps; security fixes still open their own PRs.
+# A limit of 0 turns off routine version bumps; security fixes still open their own PRs, but
+# only with Dependabot alerts and security updates turned on in the repo's settings.
 updates:
   - package-ecosystem: npm
     directory: /site
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
+  # The deploy's Vercel CLI runs as a native binary. Its JS fallback, @vercel/cli-support,
+  # installs only on rarer systems, never on CI, but its pinned packages fill the lockfile, so
+  # the overrides in package.json keep them patched. A new advisory there fails to update:
+  # raise its override.
+  - package-ecosystem: npm
+    directory: /.github/vercel
     schedule:
       interval: weekly
     open-pull-requests-limit: 0

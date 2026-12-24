@@ -10,6 +10,7 @@ on:
       - ".github/workflows/site.yml"
       - ".github/workflows/deploy.yml"
       - ".claude/**"
+      - ".github/vercel/**"
   workflow_call:
   # Weekly too, so a dependency or runner change that breaks the checks shows up in quiet weeks.
   schedule:
@@ -44,6 +45,12 @@ jobs:
       - name: Lint hook tests
         working-directory: .
         run: python3 -m unittest discover -s .claude/hooks/tests
+      # The deploy's CLI, installed as the deploy does, so a Dependabot bump is tried before it merges.
+      - name: Vercel CLI installs and runs
+        working-directory: .
+        run: |
+          npm ci --prefix .github/vercel --ignore-scripts --no-audit --no-fund
+          .github/vercel/node_modules/.bin/vercel --version
       - run: pnpm exec biome ci
       - run: pnpm typecheck
       - run: pnpm test

@@ -48,7 +48,11 @@ pnpm dev            # http://localhost:3000
 ## Deploy
 
 A push to `main` runs the checks, then `.github/workflows/deploy.yml` builds on Vercel and
-puts the build live, as long as `main` hasn't moved on meanwhile. Vercel's own Git builds are
+puts the build live, as long as `main` hasn't moved on meanwhile. It runs the Vercel CLI
+installed from `.github/vercel/package-lock.json` (to move to a newer CLI, change its version
+in `.github/vercel/package.json`, run `npm install --prefix .github/vercel --ignore-scripts`
+and commit both; its `.npmrc` makes npm, from Node 26 on, take only releases a week old, as
+in `site/`). Vercel's own Git builds are
 off (`site/vercel.json`), so nothing unchecked deploys. Once per app:
 
 1. `cd site && npx vercel@69.4.0 link` (creates the Vercel project; set its root directory to `site`).
@@ -58,3 +62,5 @@ off (`site/vercel.json`), so nothing unchecked deploys. Once per app:
    `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (the last two are in `site/.vercel/project.json`).
    A private repo on GitHub Free gets no environment secrets: add the three as repository
    secrets instead. The workflow reads either.
+3. In GitHub → Settings → Advanced Security, turn on Dependabot alerts and Dependabot
+   security updates. Without them the security-only `.github/dependabot.yml` opens no PRs.

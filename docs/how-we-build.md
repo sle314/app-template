@@ -83,7 +83,10 @@ in `lint/plugins.test.ts`), so it holds up whether a person or an agent wrote th
    Playwright. They also run weekly, so a drifting dependency or runner shows
    up in quiet weeks.
 5. **Deploy (`deploy.yml`):** runs on push to `main` after all checks pass. It builds on
-   Vercel without domains and promotes the build only if `main` hasn't moved meanwhile.
+   Vercel without domains and promotes the build only if `main` hasn't moved meanwhile. The
+   Vercel CLI comes from a committed lockfile (`.github/vercel/`), installed with `npm ci
+   --ignore-scripts` in a step that doesn't hold the token, so nothing resolves fresh next
+   to it; Dependabot watches that lockfile, and CI installs and runs it on every change.
    Vercel's own Git deploys are off.
 
 `scripts/check.sh` is the command to run before calling anything done. Agents are told to

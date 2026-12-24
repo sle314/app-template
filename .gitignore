@@ -1,5 +1,6 @@
 .DS_Store
 __pycache__/
+node_modules/
 # Env files hold secrets: only the examples are committed.
 .env*
 !.env*.example
