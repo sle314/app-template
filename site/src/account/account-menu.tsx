@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { AccountButton, AccountRow } from "@/account/account-menu.style";
+import { AccountButton } from "@/account/account-menu.style";
 import { SignInErrorNotice } from "@/account/sign-in-error-notice";
 import { useAccountMenu } from "@/account/use-account-menu";
 
@@ -12,8 +12,7 @@ export function AccountMenu() {
   const { pending, signedIn, busy, buttonRef, problem, dismissProblem, signIn, signOut } =
     useAccountMenu();
   return (
-    <AccountRow>
-      <SignInErrorNotice problem={problem} onDismissed={dismissProblem} />
+    <>
       {signedIn ? (
         <AccountButton ref={buttonRef} onClick={signOut} disabled={busy}>
           {t("signOut")}
@@ -23,6 +22,7 @@ export function AccountMenu() {
           {t("signIn")}
         </AccountButton>
       )}
-    </AccountRow>
+      <SignInErrorNotice problem={problem} onDismissed={dismissProblem} />
+    </>
   );
 }

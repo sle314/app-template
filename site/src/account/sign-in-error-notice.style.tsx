@@ -22,7 +22,12 @@ export function DismissNoticeButton({ label, onClick }: { label: string; onClick
   );
 }
 
-/** Stays mounted, empty when there is nothing to say, so screen readers announce the notice. */
-export function NoticeRegion({ children }: { children: ReactNode }) {
-  return <div role="status">{children}</div>;
+/** Stays mounted, empty when there is nothing to say, so screen readers announce the notice.
+ * Shown, it takes a row of its own under the header's; empty, it takes no room in it. */
+export function NoticeRegion({ shown, children }: { shown: boolean; children: ReactNode }) {
+  return (
+    <div role="status" className={shown ? "flex basis-full justify-end" : "absolute"}>
+      {children}
+    </div>
+  );
 }

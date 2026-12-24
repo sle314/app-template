@@ -20,9 +20,9 @@ export function SignInErrorNotice({
   onDismissed: () => void;
 }) {
   const t = useTranslations("account");
-  const { notice, dismiss } = useSignInErrorNotice(problem, onDismissed);
+  const { notice, shown, dismiss } = useSignInErrorNotice(problem, onDismissed);
   return (
-    <NoticeRegion>
+    <NoticeRegion shown={shown}>
       {notice ? (
         <SignInNotice>
           <NoticeText>{t(notice)}</NoticeText>
