@@ -4,6 +4,7 @@ export const locale = "en";
 
 /** The namespaces `"use client"` components read: only these are sent to the browser. */
 export const CLIENT_NAMESPACES = [
+  "account",
   "error",
   "home",
   "theme",
