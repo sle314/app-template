@@ -17,7 +17,19 @@
       "Edit(**/.env.test)",
       "Edit(**/.env.hosted)",
       "Bash(git push)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(git -C * push)",
+      "Bash(git -C * push *)",
+      "Bash(git -c * push)",
+      "Bash(git -c * push *)",
+      "Bash(git -P push)",
+      "Bash(git -P push *)",
+      "Bash(git --no-pager push)",
+      "Bash(git --no-pager push *)",
+      "Bash(git --git-dir=* push)",
+      "Bash(git --git-dir=* push *)",
+      "Bash(git --work-tree=* push)",
+      "Bash(git --work-tree=* push *)"
     ]
   },
   "hooks": {

@@ -96,8 +96,9 @@ say plainly what they ran and what they didn't.
 - `docs/comment-style.md` is pointed at, never summarized. A summary drifts from the
   source.
 - `.claude/settings.json` denies Claude's Read and Edit tools on real `.env` files, and
-  `git push`. A shell command can still read the `.env` files: it guards against accidents,
-  it is not a wall. Pushing is something you ask for.
+  `git push`, also after `-C`, `-c` and the common global options (listed one by one, so a
+  commit message or `git stash push` isn't caught). A shell command can still read the `.env`
+  files: it guards against accidents, it is not a wall. Pushing is something you ask for.
 - No AI attribution in commits.
 - Project skills go in `.claude/skills/<name>/SKILL.md` once there's a repeatable task worth
   one, for example on-air's `add-migration` and `add-site-query`. List them in `AGENTS.md`
