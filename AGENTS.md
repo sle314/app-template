@@ -18,7 +18,7 @@ The dev site runs on port 3000. The user runs the dev site themselves.
 ```sh
 # site/
 pnpm check                      # Biome, TypeScript, Vitest
-pnpm build && pnpm e2e          # Playwright, against a production build
+pnpm build && pnpm e2e          # Playwright, against a production build, sign-in off
 ```
 
 Commit hooks (prek: Biome, tsc) only format, lint and type-check; the pre-push hook adds the tests and

@@ -89,6 +89,10 @@ describe("signing in with Google, with no database", () => {
     const hint = hintIn(response) ?? "";
     expect(hint).toMatch(new RegExp(`^${SIGNED_IN_HINT}=1;`));
     expect(hint).not.toMatch(/HttpOnly/i);
+    const sessionCookie = response.headers
+      .getSetCookie()
+      .find((cookie) => cookie.startsWith("better-auth.session_token="));
+    expect(sessionCookie).toMatch(/HttpOnly/i);
     const expires = Date.parse(/Expires=([^;]+)/.exec(hint)?.[1] ?? "");
     const sessionEnds = new Date(session?.session.expiresAt ?? 0).getTime();
     expect(Math.abs(expires - sessionEnds)).toBeLessThan(1000);

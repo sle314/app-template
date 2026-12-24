@@ -41,7 +41,7 @@ pnpm dev            # http://localhost:3000
 | Command | Does |
 |---|---|
 | `pnpm check` | Biome, TypeScript, Vitest |
-| `pnpm build && pnpm e2e` | Playwright against a production build (once per machine first: `pnpm exec playwright install chromium firefox webkit`) |
+| `pnpm build && pnpm e2e` | Playwright against a production build with sign-in off, so with none of its keys in `.env.local` (`scripts/check.sh` blanks them; once per machine first: `pnpm exec playwright install chromium firefox webkit`) |
 | `pnpm format` | Biome fixes |
 | `scripts/check.sh` | everything CI runs, installing Playwright's browsers if needed (`--quick` skips the audit, build and e2e) |
 
