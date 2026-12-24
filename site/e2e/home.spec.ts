@@ -8,7 +8,10 @@ test.describe("with the system in dark", () => {
   // A dark system makes the first step, system to light, change the page.
   test.use({ colorScheme: "dark" });
 
-  test("the home page counts clicks and switches theme", async ({ page }) => {
+  // The theme's head script and storage behave differently from browser to browser.
+  test("the home page counts clicks and switches theme", { tag: "@cross-browser" }, async ({
+    page,
+  }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: t("home.title") })).toBeVisible();
     await page.getByRole("button", { name: t("home.click") }).click();

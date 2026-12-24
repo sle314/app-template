@@ -41,9 +41,9 @@ pnpm dev            # http://localhost:3000
 | Command | Does |
 |---|---|
 | `pnpm check` | Biome, TypeScript, Vitest |
-| `pnpm build && pnpm e2e` | Playwright against a production build (once per machine first: `pnpm exec playwright install chromium`) |
+| `pnpm build && pnpm e2e` | Playwright against a production build (once per machine first: `pnpm exec playwright install chromium firefox webkit`) |
 | `pnpm format` | Biome fixes |
-| `scripts/check.sh` | everything CI runs, installing Playwright's Chromium if needed (`--quick` skips build and e2e) |
+| `scripts/check.sh` | everything CI runs, installing Playwright's browsers if needed (`--quick` skips build and e2e) |
 
 ## Deploy
 
