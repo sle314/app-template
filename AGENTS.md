@@ -70,6 +70,10 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   site: an outside host it must reach (images, a browser-side fetch) goes into the matching
   directive. Every e2e test fails on a violation on any of its pages (`site/e2e/csp.ts`; import
   `test` from there; a browser context a test makes itself needs `watchCspViolations`).
+- Every export of a `"use server"` file is a public endpoint anyone can call: each one goes
+  through `asOwner` (`site/src/account/owner-action.ts`: signed-in owner, a per-owner rate
+  limit, never a thrown error), and each actions file's test calls every export signed out
+  and checks nothing ran. `site/src/account/actions.ts` and its test are the example to copy.
 - Ask before adding a dependency.
 
 ## Site components
