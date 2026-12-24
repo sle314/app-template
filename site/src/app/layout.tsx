@@ -5,6 +5,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { clientMessages } from "@/i18n";
 import { RootBody, RootHtml, RootMain } from "@/layout/root.style";
+import { SiteFooter } from "@/layout/site-footer";
 import { SiteHeader } from "@/layout/site-header";
 import { themeScript } from "@/layout/theme";
 import { metadataBase } from "@/shared/metadata-base";
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <NextIntlClientProvider messages={messages}>
           <SiteHeader />
           <RootMain>{children}</RootMain>
+          <SiteFooter />
         </NextIntlClientProvider>
       </RootBody>
     </RootHtml>

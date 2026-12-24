@@ -27,5 +27,32 @@
     "signInStartFailed": "Sign-in couldn't start. Try again in a moment.",
     "signOutFailed": "Signing out didn't go through. Try again in a moment.",
     "dismiss": "Dismiss"
+  },
+  "footer": {
+    "label": "Site",
+    "privacy": "Privacy"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "What this site keeps about you.",
+    "kept": {
+      "title": "What the site keeps",
+      "text": "Nothing about you is kept on a server. A theme you pick stays in your own browser."
+    },
+    "signIn": {
+      "title": "Signing in",
+      "text": "You can sign in with Google. The site asks Google only for an id for your Google account, not for your email, name or picture. That id is kept in an encrypted cookie in your browser, not on a server, for 30 days from when you sign in, or until you sign out, which removes it. The site can't end a single session from its side; if it ever has to, it signs everyone out. The site's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.",
+      "cookiesTitle": "Cookies",
+      "cookiesText": "Signed in, your browser holds two sign-in cookies, a signed token and your encrypted session, and a third that only tells the page you are signed in. While you sign in, a short-lived cookie keeps the attempt safe. All are needed for signing in, so the site asks for no consent. They end 30 days after you sign in, or when you sign out."
+    },
+    "hosting": {
+      "title": "Hosting",
+      "text": "The site runs on Vercel, which keeps short-lived logs of requests, such as IP addresses, to run and protect the service."
+    },
+    "contact": {
+      "title": "Questions",
+      "text": "For a question about this notice or your data, get in touch.",
+      "link": "Contact"
+    }
   }
 }

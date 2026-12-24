@@ -2,6 +2,13 @@ import type { Messages } from "./messages";
 
 export const locale = "en";
 
+/** Any translator that knows the given messages, so code that formats text never depends on
+ * next-intl. */
+export type Translate<Key extends string> = (
+  key: Key,
+  values?: Record<string, string | number>,
+) => string;
+
 /** The namespaces `"use client"` components read: only these are sent to the browser. */
 export const CLIENT_NAMESPACES = [
   "account",
