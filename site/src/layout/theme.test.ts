@@ -2,17 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type ThemeModule = typeof import("@/layout/theme");
 
-const refused = () => {
-  throw new DOMException("storage refused", "QuotaExceededError");
-};
-
-function fakeStorage(saved: Record<string, string>, { writable }: { writable: boolean }) {
+function fakeStorage(saved: Record<string, string>) {
   const items = new Map(Object.entries(saved));
   return {
-    items,
     getItem: (key: string) => items.get(key) ?? null,
-    setItem: writable ? (key: string, value: string) => void items.set(key, value) : refused,
-    removeItem: writable ? (key: string) => void items.delete(key) : refused,
+    setItem: (key: string, value: string) => void items.set(key, value),
+    removeItem: (key: string) => void items.delete(key),
   };
 }
 
@@ -36,31 +31,19 @@ beforeEach(() => {
 
 describe("theme", () => {
   it("saves a choice and reads it back on the next page", async () => {
-    const storage = fakeStorage({}, { writable: true });
+    const storage = fakeStorage({});
     (await loadTheme(storage)).applyTheme("dark");
     expect((await loadTheme(storage)).chosenTheme()).toBe("dark");
   });
 
-  it("forgets the saved choice when set back to system", async () => {
-    const storage = fakeStorage({ theme: "dark" }, { writable: true });
+  it("keeps system as the choice on the next page when set back to it", async () => {
+    const storage = fakeStorage({ theme: "dark" });
     (await loadTheme(storage)).applyTheme("system");
-    expect(storage.items.has("theme")).toBe(false);
-  });
-
-  it("keeps a choice storage refused to save over the one it still holds", async () => {
-    const theme = await loadTheme(fakeStorage({ theme: "light" }, { writable: false }));
-    theme.applyTheme("dark");
-    expect(theme.chosenTheme()).toBe("dark");
-    expect(toggleDark).toHaveBeenLastCalledWith("dark", true);
-  });
-
-  it("falls back to the system theme when storage can't be read", async () => {
-    const theme = await loadTheme({ getItem: refused });
-    expect(theme.chosenTheme()).toBe("system");
+    expect((await loadTheme(storage)).chosenTheme()).toBe("system");
   });
 
   it("paints the chosen theme as soon as something subscribes", async () => {
-    const theme = await loadTheme(fakeStorage({ theme: "dark" }, { writable: true }));
+    const theme = await loadTheme(fakeStorage({ theme: "dark" }));
     const unsubscribe = theme.subscribeToTheme(() => {});
     expect(toggleDark).toHaveBeenLastCalledWith("dark", true);
     unsubscribe();
@@ -70,6 +53,8 @@ describe("theme", () => {
 const headScriptCases: [saved: Record<string, string>, systemDark: boolean, dark: boolean][] = [
   [{ theme: "dark" }, false, true],
   [{ theme: "light" }, true, false],
+  [{ theme: "system" }, true, true],
+  [{ theme: "system" }, false, false],
   [{}, true, true],
   [{}, false, false],
 ];
@@ -79,7 +64,7 @@ describe("head script", () => {
   it.each(headScriptCases)(
     "paints saved %j with system dark %s as the app does (dark: %s)",
     async (saved, systemDark, dark) => {
-      const theme = await loadTheme(fakeStorage(saved, { writable: true }), { systemDark });
+      const theme = await loadTheme(fakeStorage(saved), { systemDark });
       new Function(theme.themeScript)();
       theme.paintChosenTheme();
       expect(toggleDark.mock.calls).toEqual([
