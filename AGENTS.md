@@ -38,7 +38,12 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 - Modern, modular, DRY; small files with one job each.
 - Types all the way: no `any`, `@ts-ignore` or `biome-ignore` to silence a checker (a
   `biome-ignore` with a real reason, like the constant theme script, is the exception).
-- Logic that can be a pure function is one, in a `.helpers.ts` file with unit tests beside it.
+- Logic that can be a pure function is one, in a `.helpers.ts` file, its tests beside it.
+- Test what would hurt if it broke (data, security, the guard on server actions, anything a
+  person relies on) and its common cases; leave out unlikely edge cases and trivial code. One
+  test per behaviour, not per input; one test that walks a flow beats many tiny ones. Keep the
+  suite fast, and merge or delete a test that only repeats another. The rules below that ask
+  for a specific test still hold.
 - Comments and logging: read `docs/comment-style.md` before writing or editing code, every
   time. It is short, and it is the only place those rules are written down.
 - Every interface text in `site/messages/en.json` (ICU, next-intl), except the `error`

@@ -25,7 +25,7 @@ them.
 | Text | next-intl, `messages/en.json`, ICU plurals | Every word is in one file (the root error page's in `messages/en/error.json`, so it can load them alone), so copy is easy to review and to translate. |
 | Lint and format | Biome, plus GritQL plugins in `site/lint/` | One fast tool. The plugins enforce the component rules below. |
 | Types | TypeScript 7, strict, `noUncheckedIndexedAccess` | No `any`, no ignores. |
-| Unit tests | Vitest | Each `*.test.ts` sits beside its code. |
+| Unit tests | Vitest | Each `*.test.ts` sits beside its code. They cover what would hurt if it broke and the common cases, not every input (AGENTS.md "Code"): a suite that grows for every little thing gets slow and stops being kept up. |
 | Browser tests | Playwright against `next start` (a production build), in Chromium; tests tagged `@cross-browser` also in Firefox and WebKit | Tests what ships. Outside services are faked with `page.route`. The time zone is pinned (`Europe/Berlin`, with daylight saving), and a test that needs a clock pins it to an instant (`page.clock.setFixedTime(new Date("2026-03-29T00:30:00Z"))`), never a local time, which means a different instant on each machine. Tag a test `@cross-browser` when browsers differ in what it touches (storage, pointer events, head scripts). |
 | Packages | pnpm 12 (pinned), Node 26 (`.node-version`, and `mise.toml` for mise) | Exact versions; a 7-day `minimumReleaseAge` in `pnpm-workspace.yaml`, which Semgrep's rules require. |
 | Hosting | Vercel, deployed from GitHub Actions | Nothing unchecked goes live. |
