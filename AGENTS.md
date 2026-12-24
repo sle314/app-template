@@ -53,6 +53,11 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 - Forced colours (Windows high contrast) drop backgrounds and shadows: a card drawn only by
   a ring or shadow gets `forced-colors:border`, and a selected or pressed state shown only by
   its background gets `forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]`.
+- A choice kept in `localStorage` goes through `createStoredChoice`
+  (`site/src/shared/stored-choice.ts`): it keeps working for the page when storage refuses a
+  write and follows other tabs. Reach storage only through `pageStorage()`/`tabStorage()`
+  (`shared/page-storage.ts`), which answer null when the browser blocks site data. The theme
+  (`layout/theme.ts`) predates it and handles the same cases itself.
 - A `"use client"` component that reads a message namespace needs it in `CLIENT_NAMESPACES`
   (`site/src/i18n/index.ts`), or it gets no text in the browser; a unit test checks.
   The test only sees files that start with `"use client"`: a component without it that a
