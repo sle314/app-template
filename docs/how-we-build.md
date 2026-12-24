@@ -78,8 +78,9 @@ in `lint/plugins.test.ts`), so it holds up whether a person or an agent wrote th
    file. Problems go back to the agent at once (exit 2), not at commit time.
 2. **On commit (prek):** Biome `--write` and `tsc`.
 3. **On push (prek):** `scripts/check.sh site --quick` plus Semgrep.
-4. **CI (`site.yml`, `semgrep.yml`):** install from a frozen lockfile, `biome ci`, types,
-   Vitest, build, Playwright. They also run weekly, so a drifting dependency or runner shows
+4. **CI (`site.yml`, `semgrep.yml`):** install from a frozen lockfile, the lint hook's tests
+   (stdlib `unittest`, since there is no Python project), `biome ci`, types, Vitest, build,
+   Playwright. They also run weekly, so a drifting dependency or runner shows
    up in quiet weeks.
 5. **Deploy (`deploy.yml`):** runs on push to `main` after all checks pass. It builds on
    Vercel without domains and promotes the build only if `main` hasn't moved meanwhile.

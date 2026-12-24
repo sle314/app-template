@@ -12,8 +12,8 @@ The dev site runs on port 3000. The user runs the dev site themselves.
 
 ## Commands
 
-`scripts/check.sh` runs everything CI runs, in order (`scripts/check.sh site` or `semgrep` for
-one part, `--quick` to leave out the build and browser tests). Run it before calling work done.
+`scripts/check.sh` runs everything CI runs, in order (`scripts/check.sh site`, `hooks` or
+`semgrep` for one part, `--quick` to leave out the build and browser tests). Run it before calling work done.
 
 ```sh
 # site/
@@ -27,7 +27,8 @@ Semgrep; the build and e2e run in CI and `scripts/check.sh`. Never skip a hook.
 `.env.local`, `.env.*.local`, `.env.production`, `.env.development`, `.env.test`,
 `.env.hosted`) and denies `git push`, also after `-C`, `-c`, `-P`, `--no-pager`, `--git-dir=`
 or `--work-tree=` (an option it doesn't list gets through). A shell command can still read those files: the rule guards against accidents, it is not a wall. Don't work around it, ask. After each edit, `.claude/hooks/lint-edited-file.py` formats and
-lints that file and hands back what it can't fix: fix it before moving on.
+lints that file and hands back what it can't fix: fix it before moving on. Its tests are in
+`.claude/hooks/tests/` (`scripts/check.sh hooks`).
 
 `site/AGENTS.md` is written by `next dev`; leave it as it is. This Next.js is newer than
 most training data: read `site/node_modules/next/dist/docs/` before using a Next API.
