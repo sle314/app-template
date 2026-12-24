@@ -76,6 +76,38 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   and checks nothing ran. `site/src/account/actions.ts` and its test are the example to copy.
 - Ask before adding a dependency.
 
+## Sign-in
+
+- Google sign-in through Better Auth with no database (`site/src/account/create-auth.ts`), on
+  only when `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are all set
+  (`sign-in-settings.ts`; in production also `SITE_URL` or `BETTER_AUTH_URL`). Off, there is no button, `/api/auth/*` answers 404, and
+  `currentOwner()` is null without building anything. README "Hook up Google sign-in" has the
+  user's steps.
+- A visitor is their owner id, `google:<Google's sub>`, set from the Google profile in the
+  user field `owner`. Never key anything by Better Auth's `user.id`, which is new at every
+  sign-in without a database. Server code asks `currentOwner()` (`account/session.ts`), which
+  counts a session it can't read as signed out; keep request-time reads in there.
+- Only the routes a Google sign-in needs are served (`SERVED` in `create-auth.ts`); every
+  other Better Auth route answers 404, so no one can set their own `owner`. Add one only with
+  a test that it can't set `owner`.
+- The session is an encrypted cookie holding only `owner` (no email, name, picture, IP or
+  browser), and lasts 30 days from sign-in; nothing extends it. Google is asked for `openid`
+  alone, and a posted ID token is refused.
+- The `signed-in` cookie is a hint the page reads to choose "Sign in" or "Sign out", so pages
+  stay prerendered. It is never trusted: every server check reads the session. Server code
+  can't set cookies, as there is no `nextCookies` plugin; add it only for a server action
+  that signs in or out, and then clear the hint on HTTP requests alone (`ctx.request`), or
+  every server action's session read drops the router's cache.
+- Every server action goes through `asOwner` (the bullet under "Code").
+- e2e runs with sign-in off only (`e2e/sign-in-off.spec.ts`); signing in is covered by the
+  unit tests in `create-auth.test.ts`, which sign in through Better Auth's API. No test calls
+  Google, and no test secret is committed.
+- Once a page shows account data a write could put in the wrong account (another tab signed
+  in as someone else), add skywatch's account fingerprint (`accounts/account-fingerprint.ts`)
+  to the page and to `asOwner`. Once the app stores anything per owner, add a delete-account
+  action like on-air's `marks/actions.ts` and say so on `/privacy`; on-air's keyed hash of the
+  id (`account/person.ts`) is the choice when rows must not be tied back to a Google account.
+
 ## Site components
 
 A component's logic and its look live in separate files, side by side in its feature

@@ -12,6 +12,7 @@ them.
 | **on-air** | The same ideas, simplified for a one-person project: Biome instead of ESLint + Prettier; the component split enforced by GritQL lint rules; next-intl for every word; `scripts/check.sh` as the one command that does what CI does; deploys from Actions only after checks pass. |
 | **skywatch**, **starspace** | Lovable prototypes ported onto this template. They proved it fits browser-only apps: one talks to an outside API, one does heavy work in a web worker. |
 | **Running the three** | Fixes general enough to bring back: a pinned e2e time zone and Firefox/WebKit runs for tagged tests (skywatch, starspace); the Button dimmed on `data-disabled` and the focus, live-region and forced-colours rules (all three); a shared store for choices kept in storage (skywatch); tests for the lint hook, the deploy's Vercel CLI from a lockfile, a static content security policy and a tighter `git push` deny (on-air); pnpm past a critical advisory and an audit in the checks (starspace). |
+| **skywatch**, **on-air** (sign-in) | Two takes on Google sign-in, merged: on-air's stateless Better Auth with its route allowlist, hint cookie; skywatch's fail-closed `currentOwner`, `asOwner` with a rate limiter, signed-in store, sign-in error notice and Google console steps. |
 | **app-template** | on-air without its database and pipeline. Start here. |
 
 ## The stack
@@ -28,6 +29,7 @@ them.
 | Browser tests | Playwright against `next start` (a production build), in Chromium; tests tagged `@cross-browser` also in Firefox and WebKit | Tests what ships. Outside services are faked with `page.route`. The time zone is pinned (`Europe/Berlin`, with daylight saving), and a test that needs a clock pins it to an instant (`page.clock.setFixedTime(new Date("2026-03-29T00:30:00Z"))`), never a local time, which means a different instant on each machine. Tag a test `@cross-browser` when browsers differ in what it touches (storage, pointer events, head scripts). |
 | Packages | pnpm 12 (pinned), Node 26 (`.node-version`, and `mise.toml` for mise) | Exact versions; a 7-day `minimumReleaseAge` in `pnpm-workspace.yaml`, which Semgrep's rules require. |
 | Hosting | Vercel, deployed from GitHub Actions | Nothing unchecked goes live. |
+| Sign-in | Better Auth, stateless, Google only, off until its three keys are set | The library still being developed (Auth.js v5 never left beta and now gets security fixes only). No database: the session is an encrypted cookie with Google's id and nothing else, and a readable hint cookie lets the header choose its button in the browser, so pages stay prerendered. |
 | Security headers | A static content security policy and permissions policy in `next.config.ts`; HSTS from Vercel | A nonce would make every page render per request, so scripts are `'unsafe-inline'`; the policy still blocks foreign scripts, fetches, framing, plugins and form targets. The e2e fails on any violation, in every browser. |
 
 ## Layout
@@ -50,7 +52,9 @@ site/                the Next.js app
   e2e/               Playwright specs
   src/app/           routes only: load data, compose the page
   src/<feature>/     everything else, grouped by feature, not by kind
-  src/layout/        root layout parts, header, theme
+  src/layout/        root layout parts, header, footer, theme
+  src/account/       Google sign-in, off until keyed (README "Remove sign-in" takes it out)
+  src/privacy/       the privacy page
   src/shared/        cross-feature parts; shared/ui holds shadcn primitives
   src/i18n/          locale, next-intl request config, typed messages
 ```
@@ -164,7 +168,9 @@ say plainly what they ran and what they didn't.
   - FastAPI with the committed `openapi.json` as the contract.
   - A generated TypeScript client, rebuilt by dev and build.
   - CI that fails on breaking contract changes.
-- **Secrets.** Add them to `site/.env.example` with a comment and to the Vercel project,
+- **Secrets.** The template's own are sign-in's three keys (`BETTER_AUTH_SECRET`,
+  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, README "Hook up Google sign-in"). Add others to
+  `site/.env.example` with a comment and to the Vercel project,
   where the deploy builds. CI's own build (`site.yml`) gets none of them, so the app has to
   build without them. `NEXT_PUBLIC_*` values are baked in at build time, so if one is
   missing in Vercel the deploy succeeds and the site breaks.
