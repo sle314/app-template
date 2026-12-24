@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { createTranslator } from "next-intl";
 import messages from "../messages/en.json" with { type: "json" };
+import { expect, test } from "./csp";
 
 const t = createTranslator({ locale: "en", messages });
 
@@ -33,4 +33,10 @@ test("an unknown address shows the not-found page", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: t("notFound.title") })).toBeVisible();
+});
+
+test("every page sends a content security policy", async ({ page }) => {
+  const response = await page.goto("/");
+  expect(response?.headers()["content-security-policy"]).toContain("object-src 'none'");
+  expect(response?.headers()["permissions-policy"]).toContain("camera=()");
 });

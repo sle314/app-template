@@ -66,6 +66,10 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 - Outside services go through one small client module per service (timeouts, errors turned
   into typed results), never `fetch` scattered through components. Tests never call real
   services.
+- The content security policy in `site/next.config.ts` lets the browser load only from this
+  site: an outside host it must reach (images, a browser-side fetch) goes into the matching
+  directive. Every e2e test fails on a violation on any of its pages (`site/e2e/csp.ts`; import
+  `test` from there; a browser context a test makes itself needs `watchCspViolations`).
 - Ask before adding a dependency.
 
 ## Site components

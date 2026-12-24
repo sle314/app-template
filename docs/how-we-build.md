@@ -27,6 +27,7 @@ them.
 | Browser tests | Playwright against `next start` (a production build), in Chromium; tests tagged `@cross-browser` also in Firefox and WebKit | Tests what ships. Outside services are faked with `page.route`. The time zone is pinned (`Europe/Berlin`, with daylight saving), and a test that needs a clock pins it to an instant (`page.clock.setFixedTime(new Date("2026-03-29T00:30:00Z"))`), never a local time, which means a different instant on each machine. Tag a test `@cross-browser` when browsers differ in what it touches (storage, pointer events, head scripts). |
 | Packages | pnpm 12 (pinned), Node 26 (`.node-version`, and `mise.toml` for mise) | Exact versions; a 7-day `minimumReleaseAge` in `pnpm-workspace.yaml`, which Semgrep's rules require. |
 | Hosting | Vercel, deployed from GitHub Actions | Nothing unchecked goes live. |
+| Security headers | A static content security policy and permissions policy in `next.config.ts`; HSTS from Vercel | A nonce would make every page render per request, so scripts are `'unsafe-inline'`; the policy still blocks foreign scripts, fetches, framing, plugins and form targets. The e2e fails on any violation, in every browser. |
 
 ## Layout
 
