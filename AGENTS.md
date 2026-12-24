@@ -46,6 +46,13 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   Biome skips `src/shared/ui`, so that rule never checks the primitives: move a new
   primitive's literal texts (such as a screen-reader-only "Close") to messages by hand.
 - Light and dark themes; pages work on phones; loading states for anything fetched.
+- When an action removes the focused element (a closed panel, a removed item, a list drawn
+  again), move focus on purpose to where the person carries on, and only after that action.
+- A live region stays mounted, empty when there is nothing to say, so screen readers
+  announce each change, a repeated one included.
+- Forced colours (Windows high contrast) drop backgrounds and shadows: a card drawn only by
+  a ring or shadow gets `forced-colors:border`, and a selected or pressed state shown only by
+  its background gets `forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]`.
 - A `"use client"` component that reads a message namespace needs it in `CLIENT_NAMESPACES`
   (`site/src/i18n/index.ts`), or it gets no text in the browser; a unit test checks.
   The test only sees files that start with `"use client"`: a component without it that a
