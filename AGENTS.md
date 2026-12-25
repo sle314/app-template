@@ -46,6 +46,9 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   test per behaviour, not per input; one test that walks a flow beats many tiny ones. Keep the
   suite fast, and merge or delete a test that only repeats another. The rules below that ask
   for a specific test still hold.
+- Test data rows come from shared builders in `site/src/testing/` (`songRow("Title", {
+  plays: 3 })`): defaults for every field, the test naming only the ones it checks, so a new
+  column is one edit, not one per test.
 - Comments and logging: read `docs/comment-style.md` before writing or editing code, every
   time. It is short, and it is the only place those rules are written down.
 - Every interface text in `site/messages/en.json` (ICU, next-intl), except the `error`
