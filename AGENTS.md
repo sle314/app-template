@@ -97,7 +97,9 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   a test that it can't set `owner`.
 - The session is an encrypted cookie holding only `owner` (no email, name, picture, IP or
   browser), and lasts 30 days from sign-in; nothing extends it. Google is asked for `openid`
-  alone, and a posted ID token is refused.
+  alone, and a posted ID token is refused. A sign-in another site starts is refused (403), cookies
+  or not (`formCsrfMiddleware` in `hooks.before`), and the tests keep Better Auth's Origin checks
+  on (`disableOriginCheck: false`), which it turns off under NODE_ENV=test.
 - The `signed-in` cookie is a hint the page reads to choose "Sign in" or "Sign out", so pages
   stay prerendered. It is never trusted: every server check reads the session. Server code
   can't set cookies, as there is no `nextCookies` plugin; add it only for a server action

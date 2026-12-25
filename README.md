@@ -102,8 +102,12 @@ Google's id for them, in an encrypted cookie (no database), for 30 days from sig
    address (403), the deploy's `.vercel.app` one included. A session lasts 30 days from
    sign-in; then the visitor signs in again.
 
+The site refuses (403) a sign-in another site starts, even for a visitor with no cookies yet. A
+page address over 700 characters, too long for Better Auth's sign-in cookie, comes back from
+Google as its path alone.
+
 The browser tests run with sign-in off and never talk to Google; the unit tests cover signing
-in, through Better Auth's own API.
+in, through Better Auth's own API, with its Origin and CSRF checks on as in production.
 
 ## Remove sign-in
 
