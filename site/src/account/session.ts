@@ -2,6 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { siteAuth } from "@/account/auth";
+import { errorMessage } from "@/shared/error-message";
 
 /** The signed-in visitor's owner id, from the session cookie alone; null when signed out or
  * sign-in is off. A session that can't be read counts as signed out, so whatever asks fails
@@ -14,9 +15,7 @@ export async function currentOwner(): Promise<string | null> {
     return session?.user.owner ?? null;
   } catch (error) {
     unstable_rethrow(error);
-    console.warn("session_read_failed", {
-      error: error instanceof Error ? error.message : String(error),
-    });
+    console.warn("session_read_failed", { error: errorMessage(error) });
     return null;
   }
 }

@@ -40,5 +40,5 @@ console.warn("forecast_fetch_failed", { city: city.id, status: response.status }
 
 - Never build data into the message (no template strings).
 - Pick the level the situation deserves: `console.warn` for a handled, expected
-  degradation, `console.error` for a real error. For a caught error, log its `message`
-  (`error instanceof Error ? error.message : String(error)`), not the whole object.
+  degradation, `console.error` for a real error. For a caught error, log its message
+  (`errorMessage(error)` from `site/src/shared/error-message.ts`), not the whole object.

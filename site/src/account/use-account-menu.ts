@@ -4,8 +4,7 @@ import { checkSession } from "@/account/session-check";
 import type { AccountProblem } from "@/account/sign-in-error-notice.helpers";
 import { hasSignedInHint } from "@/account/signed-in-hint";
 import { signedInStore } from "@/account/signed-in-store";
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+import { errorMessage } from "@/shared/error-message";
 
 // Loaded on press, so pages carry no sign-in client for a button most never press.
 const loadAuthClient = async () => (await import("@/account/auth-client")).authClient;
@@ -38,7 +37,7 @@ export function useAccountMenu() {
   const fail = (next: AccountProblem, event: string, error: unknown) => {
     setBusy(false);
     setProblem(next);
-    console.warn(event, { error: message(error) });
+    console.warn(event, { error: errorMessage(error) });
   };
 
   return {

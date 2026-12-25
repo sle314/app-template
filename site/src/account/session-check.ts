@@ -1,4 +1,5 @@
 import { signedInStore } from "@/account/signed-in-store";
+import { errorMessage } from "@/shared/error-message";
 
 /** How long the check may take before it is given up, until the next page load. */
 const CHECK_TIMEOUT_MS = 10_000;
@@ -23,9 +24,7 @@ export function createSessionCheck(
       }
       publish((await response.json()) !== null);
     } catch (error) {
-      console.warn("session_check_failed", {
-        error: error instanceof Error ? error.message : String(error),
-      });
+      console.warn("session_check_failed", { error: errorMessage(error) });
     }
   };
 }

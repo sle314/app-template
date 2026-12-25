@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { currentOwner } from "@/account/session";
+import { errorMessage } from "@/shared/error-message";
 import type { rateLimiter } from "@/shared/rate-limiter";
 
 // Not a "use server" file on purpose: nothing here may become a public endpoint.
@@ -40,10 +41,7 @@ export function ownerActions({
       return await run(owner);
     } catch (error) {
       unstable_rethrow(error);
-      console.error(events.failed, {
-        action,
-        error: error instanceof Error ? error.message : String(error),
-      });
+      console.error(events.failed, { action, error: errorMessage(error) });
       return { refused: "unavailable" };
     }
   }
