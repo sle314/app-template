@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { Button } from "@/shared/ui/button";
+import { cn } from "@/shared/utils";
 
 /** `pending` keeps the button's room while hiding it from sight, pointer and screen readers. */
 export function AccountButton({
@@ -10,7 +11,11 @@ export function AccountButton({
     <Button
       variant="outline"
       focusableWhenDisabled
-      className={pending ? "invisible" : undefined}
+      className={cn(
+        // Wraps instead of running off a phone at a large browser font.
+        "h-auto min-h-8 shrink py-1 text-center whitespace-normal",
+        pending && "invisible",
+      )}
       {...props}
     />
   );
