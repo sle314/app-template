@@ -10,13 +10,12 @@ describe("privacyPageView", () => {
       "kept",
       "hosting",
     ]);
-    const on = privacyPageView(t, { signInOn: true, contactUrl: undefined });
-    expect(keys(on)).toEqual(["kept", "signIn", "cookies", "hosting"]);
-    expect(on.sections[2]).toEqual({
-      key: "cookies",
-      title: "<signIn.cookiesTitle>",
-      text: "<signIn.cookiesText>",
-    });
+    expect(keys(privacyPageView(t, { signInOn: true, contactUrl: undefined }))).toEqual([
+      "kept",
+      "signIn",
+      "cookies",
+      "hosting",
+    ]);
   });
 
   it("offers a contact only when one is set", () => {

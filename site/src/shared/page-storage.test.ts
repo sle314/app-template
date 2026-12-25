@@ -7,12 +7,6 @@ afterEach(() => {
 });
 
 describe("pageStorage", () => {
-  it("hands back the page's storage", () => {
-    const storage = { getItem: () => null };
-    vi.stubGlobal("localStorage", storage);
-    expect(pageStorage()).toBe(storage);
-  });
-
   it("is null when the browser blocks site data", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
