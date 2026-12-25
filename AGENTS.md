@@ -35,7 +35,9 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 
 ## Code
 
-- Modern, modular, DRY; small files with one job each.
+- Modern, modular, DRY; small files with one job each. Before writing a helper, hook, style
+  piece or test fake, look for an existing one and use it rather than a near-copy; share a
+  piece only when it names one concept, not because two things look alike.
 - Types all the way: no `any`, `@ts-ignore` or `biome-ignore` to silence a checker (a
   `biome-ignore` with a real reason, like the constant theme script, is the exception).
 - Logic that can be a pure function is one, in a `.helpers.ts` file, its tests beside it.

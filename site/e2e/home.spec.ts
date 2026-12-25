@@ -1,8 +1,5 @@
-import { createTranslator } from "next-intl";
-import messages from "../messages/en.json" with { type: "json" };
 import { expect, test } from "./csp";
-
-const t = createTranslator({ locale: "en", messages });
+import { t } from "./text";
 
 test.describe("with the system in dark", () => {
   // A dark system makes the first step, system to light, change the page.

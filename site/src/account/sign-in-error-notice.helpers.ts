@@ -3,6 +3,9 @@
 export const SIGN_IN_FAILED = "signInFailed";
 const SIGN_IN_ERROR_KEYS = [SIGN_IN_FAILED, "error", "error_description"];
 
+/** The address within this site: path, query and hash. */
+export const addressOf = (url: URL) => `${url.pathname}${url.search}${url.hash}`;
+
 /** Whether the address says a sign-in just failed or was cancelled. Only the app's own marker
  * counts: a bare `error` could come from anywhere. */
 export function signInFailed(search: string): boolean {
@@ -13,7 +16,7 @@ export function signInFailed(search: string): boolean {
 export function withoutSignInError(href: string): string {
   const url = new URL(href);
   for (const key of SIGN_IN_ERROR_KEYS) url.searchParams.delete(key);
-  return `${url.pathname}${url.search}${url.hash}`;
+  return addressOf(url);
 }
 
 /** What went wrong in this page itself, before leaving for Google or while signing out. */

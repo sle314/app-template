@@ -1,9 +1,7 @@
-import { createTranslator } from "next-intl";
-import messages from "../messages/en.json" with { type: "json" };
 import { expect, test } from "./csp";
+import { t } from "./text";
 
 // Against a build with none of sign-in's keys, as the template ships.
-const t = createTranslator({ locale: "en", messages });
 
 test("without sign-in's keys, the header has no account button", async ({ page }) => {
   await page.goto("/");

@@ -34,10 +34,16 @@ export function useAccountMenu() {
     return () => window.removeEventListener("pageshow", reset);
   }, []);
 
-  const fail = (next: AccountProblem, event: string, error: unknown) => {
-    setBusy(false);
-    setProblem(next);
-    console.warn(event, { error: errorMessage(error) });
+  const attempt = async (failure: AccountProblem, event: string, step: () => Promise<void>) => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await step();
+    } catch (error) {
+      setBusy(false);
+      setProblem(failure);
+      console.warn(event, { error: errorMessage(error) });
+    }
   };
 
   return {
@@ -52,10 +58,8 @@ export function useAccountMenu() {
       setProblem(null);
       buttonRef.current?.focus();
     },
-    signIn: async () => {
-      setBusy(true);
-      setProblem(null);
-      try {
+    signIn: () =>
+      attempt("signInStartFailed", "sign_in_start_failed", async () => {
         const authClient = await loadAuthClient();
         // Off to Google; the client navigates there itself.
         throwIfRefused(
@@ -64,21 +68,13 @@ export function useAccountMenu() {
             ...signInUrls(window.location.href),
           }),
         );
-      } catch (error) {
-        fail("signInStartFailed", "sign_in_start_failed", error);
-      }
-    },
-    signOut: async () => {
-      setBusy(true);
-      setProblem(null);
-      try {
+      }),
+    signOut: () =>
+      attempt("signOutFailed", "sign_out_failed", async () => {
         const authClient = await loadAuthClient();
         throwIfRefused(await authClient.signOut());
         // Start the page afresh, so nothing shown for the session stays on screen.
         window.location.reload();
-      } catch (error) {
-        fail("signOutFailed", "sign_out_failed", error);
-      }
-    },
+      }),
   };
 }
