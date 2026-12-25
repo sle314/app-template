@@ -9,6 +9,7 @@ on:
       - "mise.toml"
       - ".github/workflows/site.yml"
       - ".github/workflows/deploy.yml"
+      - ".github/actions/setup-site/**"
       - ".claude/**"
       - ".github/vercel/**"
   workflow_call:
@@ -31,17 +32,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          package_json_file: site/package.json
-          # Brings its own Node, so pnpm 12 never runs on the runner's older default.
-          standalone: true
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-          cache-dependency-path: site/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-site
       - name: Lint hook tests
         working-directory: .
         run: python3 -m unittest discover -s .claude/hooks/tests
@@ -54,6 +45,16 @@ jobs:
       - run: pnpm exec biome ci
       - run: pnpm typecheck
       - run: pnpm test
+
+  # Apart from the checks above, so the browser tests, the longest part, start at once.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-site
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm e2e
