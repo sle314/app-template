@@ -1,15 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { memoryStorage } from "@/shared/storage.fixture";
 
 type ThemeModule = typeof import("@/layout/theme");
-
-function fakeStorage(saved: Record<string, string>) {
-  const items = new Map(Object.entries(saved));
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-  };
-}
 
 const toggleDark = vi.fn();
 const listeners = { addEventListener: () => {}, removeEventListener: () => {} };
@@ -31,19 +23,19 @@ beforeEach(() => {
 
 describe("theme", () => {
   it("saves a choice and reads it back on the next page", async () => {
-    const storage = fakeStorage({});
+    const storage = memoryStorage();
     (await loadTheme(storage)).applyTheme("dark");
     expect((await loadTheme(storage)).chosenTheme()).toBe("dark");
   });
 
   it("keeps system as the choice on the next page when set back to it", async () => {
-    const storage = fakeStorage({ theme: "dark" });
+    const storage = memoryStorage({ theme: "dark" });
     (await loadTheme(storage)).applyTheme("system");
     expect((await loadTheme(storage)).chosenTheme()).toBe("system");
   });
 
   it("paints the chosen theme as soon as something subscribes", async () => {
-    const theme = await loadTheme(fakeStorage({ theme: "dark" }));
+    const theme = await loadTheme(memoryStorage({ theme: "dark" }));
     const unsubscribe = theme.subscribeToTheme(() => {});
     expect(toggleDark).toHaveBeenLastCalledWith("dark", true);
     unsubscribe();
@@ -64,7 +56,7 @@ describe("head script", () => {
   it.each(headScriptCases)(
     "paints saved %j with system dark %s as the app does (dark: %s)",
     async (saved, systemDark, dark) => {
-      const theme = await loadTheme(fakeStorage(saved), { systemDark });
+      const theme = await loadTheme(memoryStorage(saved), { systemDark });
       new Function(theme.themeScript)();
       theme.paintChosenTheme();
       expect(toggleDark.mock.calls).toEqual([
