@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { signInUrls, throwIfRefused } from "@/account/account-menu.helpers";
-import { authClient } from "@/account/auth-client";
 import { checkSession } from "@/account/session-check";
 import type { AccountProblem } from "@/account/sign-in-error-notice.helpers";
 import { hasSignedInHint } from "@/account/signed-in-hint";
 import { signedInStore } from "@/account/signed-in-store";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+// Loaded on press, so pages carry no sign-in client for a button most never press.
+const loadAuthClient = async () => (await import("@/account/auth-client")).authClient;
 
 export function useAccountMenu() {
   const state = useSyncExternalStore(
@@ -55,6 +57,7 @@ export function useAccountMenu() {
       setBusy(true);
       setProblem(null);
       try {
+        const authClient = await loadAuthClient();
         // Off to Google; the client navigates there itself.
         throwIfRefused(
           await authClient.signIn.social({
@@ -70,6 +73,7 @@ export function useAccountMenu() {
       setBusy(true);
       setProblem(null);
       try {
+        const authClient = await loadAuthClient();
         throwIfRefused(await authClient.signOut());
         // Start the page afresh, so nothing shown for the session stays on screen.
         window.location.reload();
