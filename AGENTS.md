@@ -57,6 +57,8 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 - Text sizes in rem, never px, so text follows the browser's font setting (line heights,
   letter spacing and boxes sized to hold text too); borders, outlines and shadows stay in px.
   `site/lint/style-file.grit` refuses `text-[…px]`, `leading-[…px]` and `tracking-[…px]`.
+  Check layouts at the largest browser font with `site/e2e/large-font.ts`: a new screen or
+  row with text that could run off gets a check in `e2e/large-font.spec.ts` or its own spec.
 - When an action removes the focused element (a closed panel, a removed item, a list drawn
   again), move focus on purpose to where the person carries on, and only after that action.
 - A live region stays mounted, empty when there is nothing to say, so screen readers
