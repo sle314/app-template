@@ -52,6 +52,9 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   Biome skips `src/shared/ui`, so that rule never checks the primitives: move a new
   primitive's literal texts (such as a screen-reader-only "Close") to messages by hand.
 - Light and dark themes; pages work on phones; loading states for anything fetched.
+- Text sizes in rem, never px, so text follows the browser's font setting (line heights,
+  letter spacing and boxes sized to hold text too); borders, outlines and shadows stay in px.
+  `site/lint/style-file.grit` refuses `text-[…px]`, `leading-[…px]` and `tracking-[…px]`.
 - When an action removes the focused element (a closed panel, a removed item, a list drawn
   again), move focus on purpose to where the person carries on, and only after that action.
 - A live region stays mounted, empty when there is nothing to say, so screen readers
