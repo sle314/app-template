@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
-import { createAuthMiddleware } from "better-auth/api";
+import { createAuthMiddleware, formCsrfMiddleware } from "better-auth/api";
 import type { GoogleOptions } from "better-auth/social-providers";
 import type { SignInSettings } from "@/account/sign-in-settings";
 import { SIGNED_IN_HINT } from "@/account/signed-in-hint";
@@ -33,8 +33,12 @@ export function createAuth(settings: SignInSettings, google: Partial<GoogleOptio
     // Settable from the Google profile only: `answer` serves no endpoint that takes user fields.
     user: { additionalFields: { owner: { type: "string", required: true } } },
     telemetry: { enabled: false },
-    // Vercel sets these to the visitor's address; Better Auth's sign-in rate limit keys on it.
-    advanced: { ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"] } },
+    advanced: {
+      // Better Auth turns its Origin and CSRF checks off under NODE_ENV=test; tests keep them on.
+      disableOriginCheck: false,
+      // Vercel sets these to the visitor's address; Better Auth's sign-in rate limit keys on it.
+      ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"] },
+    },
     onAPIError: { errorURL: SIGN_IN_FAILED_URL },
     socialProviders: {
       google: {
@@ -66,6 +70,10 @@ export function createAuth(settings: SignInSettings, google: Partial<GoogleOptio
       },
     },
     hooks: {
+      // Better Auth checks Origin only with cookies; this refuses a cookieless cross-site sign-in.
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === "/sign-in/social") await formCsrfMiddleware(ctx);
+      }),
       after: createAuthMiddleware(async (ctx) => {
         const secure = ctx.context.authCookies.sessionToken.attributes.secure;
         const hint = { path: "/", sameSite: "lax", secure } as const;

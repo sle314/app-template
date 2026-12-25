@@ -232,9 +232,28 @@ describe("the redirect through Google", () => {
     );
     expect(callback.status).toBe(302);
     expect(callback.headers.get("location")).toBe("/");
+    expect(cookiesOf(callback)).not.toMatch(/(^|; )(__Secure-)?better-auth\.account_data/);
     const session = await auth.api.getSession({
       headers: new Headers({ cookie: cookiesOf(callback) }),
     });
     expect(session?.user.owner).toBe(ownerOf("google-10"));
+  });
+
+  it("refuses, setting no cookie, a sign-in started by another site or sending the visitor to one", async () => {
+    const begin = (body: object, headers: Record<string, string>) =>
+      request(auth, "/sign-in/social", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body: JSON.stringify({ provider: "google", ...body }),
+      });
+    const refused = [
+      begin({ callbackURL: "/" }, { origin: "https://evil.example" }),
+      begin({ callbackURL: "/" }, { "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate" }),
+      begin({ callbackURL: "//evil.example/" }, { origin: SETTINGS.baseURL }),
+    ];
+    for (const response of await Promise.all(refused)) {
+      expect(response.status).toBe(403);
+      expect(response.headers.getSetCookie()).toEqual([]);
+    }
   });
 });
