@@ -134,3 +134,8 @@ Then, from the repo's root, `git grep -n -e "account/" -e better-auth -e signInO
 -e no_sign_in -e privacy.signIn -e BETTER_AUTH -e GOOGLE_CLIENT` should find nothing (it
 searches committed files only, so not `node_modules` or `.next`; `git add` new files first),
 and `scripts/check.sh` should pass.
+
+## Licence
+
+The code is under the MIT licence (`LICENSE`). An app started from it keeps the licence
+unless it changes it; `/new-app` puts the app's name in the copyright line.
