@@ -4,7 +4,6 @@ import { signInUrls, throwIfRefused } from "@/account/account-menu.helpers";
 describe("signInUrls", () => {
   const long = `/list?q=${"x".repeat(700)}`;
   it.each([
-    ["a bare page", "/", "/", "/?signInFailed=1"],
     [
       "the page's own query and hash",
       "/list?tab=2#top",

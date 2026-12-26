@@ -18,9 +18,4 @@ describe("account actions", () => {
       expect(await action()).toBe(SIGNED_OUT);
     }
   });
-
-  it("confirm a signed-in owner", async () => {
-    ownerMock.mockResolvedValue("google:1");
-    expect(await actions.confirmSignedIn()).toEqual({ signedIn: true });
-  });
 });

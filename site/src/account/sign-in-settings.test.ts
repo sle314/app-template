@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe("signInSettings", () => {
-  it("is on only when every key is set, an empty one counting as unset", () => {
+  it("is on only when every key is set, an empty one counting as unset, quiet with none", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(signInSettings(ALL)).toEqual({
       secret: "secret",
@@ -25,10 +25,7 @@ describe("signInSettings", () => {
       expect(signInSettings({ ...ALL, [key]: undefined })).toBeNull();
       expect(warn).toHaveBeenLastCalledWith("sign_in_off_keys_missing", { missing: [key] });
     }
-  });
-
-  it("stays quiet with no keys at all, the template's default", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warn.mockClear();
     expect(signInSettings({})).toBeNull();
     expect(warn).not.toHaveBeenCalled();
   });

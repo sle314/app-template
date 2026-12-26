@@ -58,22 +58,15 @@ describe("signing in with Google, with no database", () => {
     expect(await ownerFor(other)).toBe(ownerOf("google-2"));
   });
 
-  it("keeps nothing of a sign-in in the server's memory, the cookie still signing in", async () => {
+  it("keeps nothing in the server's memory, nor email, name, picture, IP or browser in the cookie", async () => {
     const fresh = createAuth(SETTINGS, TRUSTING);
-    const cookie = cookiesOf(await signIn(fresh, "google-6"));
+    const cookie = cookiesOf(await signIn(fresh, "google-3"));
     const context = await fresh.$context;
     for (const model of ["user", "account", "session"]) {
       expect(await context.adapter.count({ model })).toBe(0);
     }
     const session = await fresh.api.getSession({ headers: new Headers({ cookie }) });
-    expect(session?.user.owner).toBe(ownerOf("google-6"));
-  });
-
-  it("keeps no email, name, picture, IP address or browser", async () => {
-    const response = await signIn(auth, "google-3");
-    const session = await auth.api.getSession({
-      headers: new Headers({ cookie: cookiesOf(response) }),
-    });
+    expect(session?.user.owner).toBe(ownerOf("google-3"));
     expect(session?.user.email).toMatch(/@user\.invalid$/);
     expect(session?.user.email).not.toContain("google-3");
     expect(session?.user.name).toBe("");
@@ -157,22 +150,19 @@ describe("signing in with Google, with no database", () => {
     expect((await session.json()).user.owner).toBe(ownerOf("google-10"));
   });
 
-  it("clears the hint on signing out", async () => {
+  it("clears the hint on signing out, and a hint left without a session when the page asks", async () => {
     const cookie = cookiesOf(await signIn(auth, "google-5"));
-    const response = await request(auth, "/sign-out", {
+    const signedOut = await request(auth, "/sign-out", {
       method: "POST",
       headers: { cookie, origin: SETTINGS.baseURL },
     });
-    expect(response.status).toBe(200);
-    expect(hintIn(response)).toMatch(/Max-Age=0/);
-  });
-
-  it("clears a hint left without a session when the page asks", async () => {
-    const response = await request(auth, "/get-session", {
+    expect(signedOut.status).toBe(200);
+    expect(hintIn(signedOut)).toMatch(/Max-Age=0/);
+    const stale = await request(auth, "/get-session", {
       headers: { cookie: `${SIGNED_IN_HINT}=1` },
     });
-    expect(await response.json()).toBeNull();
-    expect(hintIn(response)).toMatch(/Max-Age=0/);
+    expect(await stale.json()).toBeNull();
+    expect(hintIn(stale)).toMatch(/Max-Age=0/);
   });
 
   it("refuses a posted ID token unless it is turned back on", async () => {

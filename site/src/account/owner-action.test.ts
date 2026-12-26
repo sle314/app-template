@@ -16,17 +16,13 @@ afterEach(() => {
 });
 
 describe("asOwner", () => {
-  it("runs the action for the signed-in owner", async () => {
-    ownerMock.mockResolvedValue("google:1");
+  it("runs the action for the signed-in owner, and nothing signed out", async () => {
     const run = vi.fn(async (owner: string) => ({ saved: owner }));
+    ownerMock.mockResolvedValue("google:1");
     expect(await actions().asOwner("save", run)).toEqual({ saved: "google:1" });
-  });
-
-  it("runs nothing signed out", async () => {
     ownerMock.mockResolvedValue(null);
-    const run = vi.fn(async () => "done");
     expect(await actions().asOwner("save", run)).toBe(SIGNED_OUT);
-    expect(run).not.toHaveBeenCalled();
+    expect(run).toHaveBeenCalledOnce();
   });
 
   it("refuses an owner over the limit, saying so, while another still gets through", async () => {

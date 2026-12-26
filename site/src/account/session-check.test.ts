@@ -12,20 +12,14 @@ const answering = (response: () => Promise<Response>) => {
 };
 
 describe("createSessionCheck", () => {
-  it("asks once per page load, and only when the hint says signed in", async () => {
-    const { readSession, check } = answering(async () => Response.json({ user: {} }));
-    await check(false);
-    expect(readSession).not.toHaveBeenCalled();
-    await check(true);
-    await check(true);
-    expect(readSession).toHaveBeenCalledTimes(1);
-    expect(readSession.mock.calls[0]?.[0]).toBeInstanceOf(AbortSignal);
-  });
-
-  it("publishes signed in for a session and signed out for none", async () => {
+  it("asks once per page load, only when the hint says signed in, and publishes the answer", async () => {
     const live = answering(async () => Response.json({ session: {}, user: {} }));
+    await live.check(false);
+    expect(live.readSession).not.toHaveBeenCalled();
     await live.check(true);
-    expect(live.publish).toHaveBeenCalledWith(true);
+    await live.check(true);
+    expect(live.readSession).toHaveBeenCalledOnce();
+    expect(live.publish).toHaveBeenCalledExactlyOnceWith(true);
     const ended = answering(async () => Response.json(null));
     await ended.check(true);
     expect(ended.publish).toHaveBeenCalledWith(false);

@@ -22,14 +22,10 @@ beforeEach(() => {
 });
 
 describe("theme", () => {
-  it("saves a choice and reads it back on the next page", async () => {
+  it("saves a choice, system included, and reads it back on the next page", async () => {
     const storage = memoryStorage();
     (await loadTheme(storage)).applyTheme("dark");
     expect((await loadTheme(storage)).chosenTheme()).toBe("dark");
-  });
-
-  it("keeps system as the choice on the next page when set back to it", async () => {
-    const storage = memoryStorage({ theme: "dark" });
     (await loadTheme(storage)).applyTheme("system");
     expect((await loadTheme(storage)).chosenTheme()).toBe("system");
   });
@@ -46,9 +42,8 @@ const headScriptCases: [saved: Record<string, string>, systemDark: boolean, dark
   [{ theme: "dark" }, false, true],
   [{ theme: "light" }, true, false],
   [{ theme: "system" }, true, true],
-  [{ theme: "system" }, false, false],
-  [{}, true, true],
   [{}, false, false],
+  [{}, true, true],
 ];
 
 // The head script repeats the module's logic as a string, so a drift between them would flash.

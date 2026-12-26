@@ -20,12 +20,9 @@ describe("currentOwner", () => {
     expect(await currentOwner()).toBe("google:1");
   });
 
-  it("is null when signed out", async () => {
+  it("is null when signed out or sign-in is off", async () => {
     withSession(async () => null);
     expect(await currentOwner()).toBeNull();
-  });
-
-  it("is null when sign-in is off", async () => {
     siteAuthMock.mockReturnValue(null);
     expect(await currentOwner()).toBeNull();
   });
