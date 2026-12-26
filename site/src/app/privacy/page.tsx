@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { signInOn } from "@/account/sign-in-settings";
+import { accountPrivacySections } from "@/account";
 import { privacyPageView } from "@/privacy/privacy-page.helpers";
 import {
   PrivacyContactLink,
@@ -17,12 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-/** What the site keeps about a visitor. Served with sign-in off too: Google's consent screen
- * needs the page before sign-in can go live. */
 export default async function PrivacyPage() {
   const t = await getTranslations("privacy");
   const view = privacyPageView(t, {
-    signInOn: signInOn(),
+    featureSections: await accountPrivacySections(),
     contactUrl: process.env.PRIVACY_CONTACT_URL,
   });
   return (

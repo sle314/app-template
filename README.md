@@ -25,7 +25,7 @@ mkdir ~/dev/<name> && git -C ~/dev/app-template archive HEAD | tar -x -C ~/dev/<
 cd ~/dev/<name> && git init -b main
 # rename: "app-template" in site/package.json and AGENTS.md, the site name and description
 # in site/messages/en.json; rewrite this README's opening for the new app
-# unless the app needs accounts, take sign-in out ("Remove sign-in" below)
+# unless the app needs accounts, take sign-in out: scripts/remove-sign-in.sh ("Remove sign-in")
 cd site && pnpm install && cd .. && uvx prek install
 scripts/check.sh --quick
 git add -A && git commit -m "Start <name> from app-template"
@@ -111,33 +111,15 @@ in, through Better Auth's own API, with its Origin and CSRF checks on as in prod
 
 ## Remove sign-in
 
-For an app with no accounts. `/privacy`, the footer and `e2e/sign-in-off.spec.ts` stay.
-
-- Delete `site/src/account/` and `site/src/app/api/auth/`.
-- `cd site && pnpm remove better-auth`.
-- `site/src/layout/site-header.tsx`: the `AccountMenu` and `signInOn` lines.
-- `site/src/app/privacy/page.tsx`: the `signInOn` import and flag, and the sign-in sentence in
-  its comment. `site/src/privacy/privacy-page.helpers.ts`: the `signInOn` option, the `signIn`
-  sections and the sign-in words in its comment; in its test, `signInOn` comes out of every
-  call, and the first case becomes one check that the sections are `kept` and `hosting`.
-- `site/messages/en.json`: `account` and `privacy.signIn`; `site/src/i18n/index.ts`:
-  `"account"` in `CLIENT_NAMESPACES`.
-- `site/vitest.config.ts`: the `server-only` alias, unless something else imports
-  `server-only`.
-- `site/.env.example`: the sign-in lines, and "Google sign-in's callback" in the `SITE_URL`
-  comment.
-- `site/package.json` (`e2e:build`) and `site/playwright.config.ts` (`webServer.env`): the blanked keys.
-- `AGENTS.md`: the "Sign-in" section, the `asOwner` bullet and ", sign-in off" in
-  "Commands"; delete `site/src/shared/rate-limiter.ts` and its test unless something uses them.
-- `docs/how-we-build.md`: the sign-in row of the stack table, its credit, the
-  `src/account/` line under "Layout" and the keys in "Secrets".
-- This README: this section, the one before it, and "sign-in off" and the `.env.local` keys in
-  the `pnpm e2e` row under "Run it".
-
-Then, from the repo's root, `git grep -n -e "account/" -e better-auth -e signInOn -e asOwner
--e privacy.signIn -e BETTER_AUTH -e GOOGLE_CLIENT` should find nothing (it
-searches committed files only, so not `node_modules` or `.next`; `git add` new files first),
-and `scripts/check.sh` should pass.
+For an app with no accounts: from a clean working tree, run `scripts/remove-sign-in.sh`. It
+deletes `site/src/account/`, `site/src/app/api/auth/`, sign-in's messages
+(`site/messages/en/account.json`), the rate limiter if nothing else uses it, and better-auth;
+takes out the few lines that reach them (the header, `/privacy`, the client namespaces, the
+blanked keys for e2e, `.env.example`); drops this section, the one before it and AGENTS.md's
+"Sign-in"; then deletes itself and lists what still mentions sign-in, mostly docs
+(AGENTS.md's `asOwner` bullet, how-we-build's sign-in row, credit and `src/account/` line), to
+edit by hand. `/privacy`, the footer and `e2e/sign-in-off.spec.ts` stay. Then
+`scripts/check.sh` should pass.
 
 ## Licence
 

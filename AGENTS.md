@@ -53,7 +53,8 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   time. It is short, and it is the only place those rules are written down.
 - Every interface text in `site/messages/en.json` (ICU, next-intl), except the `error`
   namespace, which lives in `site/messages/en/error.json` so the root error page can import
-  it alone; the Biome rule in `site/lint/interface-text.grit` rejects literal words in JSX.
+  it alone, and sign-in's, in `site/messages/en/account.json` so removing it deletes one
+  file; the Biome rule in `site/lint/interface-text.grit` rejects literal words in JSX.
   Biome skips `src/shared/ui`, so that rule never checks the primitives: move a new
   primitive's literal texts (such as a screen-reader-only "Close") to messages by hand.
 - Light and dark themes; pages work on phones; loading states for anything fetched.

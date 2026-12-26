@@ -6,34 +6,21 @@ afterEach(() => {
 });
 
 const t = (key: string) => `<${key}>`;
-const keys = (view: ReturnType<typeof privacyPageView>) => view.sections.map((s) => s.key);
 
 describe("privacyPageView", () => {
-  it("lists what the site keeps and its hosting, with sign-in's sections only while it is on", () => {
-    expect(keys(privacyPageView(t, { signInOn: false, contactUrl: undefined }))).toEqual([
-      "kept",
-      "hosting",
-    ]);
-    expect(keys(privacyPageView(t, { signInOn: true, contactUrl: undefined }))).toEqual([
-      "kept",
-      "signIn",
-      "cookies",
-      "hosting",
-    ]);
+  it("puts the sections features add between what the site keeps and hosting", () => {
+    const signIn = { key: "signIn", title: "Signing in", text: "…" };
+    const view = privacyPageView(t, { featureSections: [signIn], contactUrl: undefined });
+    expect(view.sections.map((section) => section.key)).toEqual(["kept", "signIn", "hosting"]);
   });
 
   it("offers a contact only when a web or mailto address is set", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(
-      privacyPageView(t, { signInOn: false, contactUrl: "javascript:alert(1)" }).contact,
-    ).toBeNull();
-    expect(
-      privacyPageView(t, { signInOn: false, contactUrl: "mailto:hi@example.test" }).contact?.href,
-    ).toBe("mailto:hi@example.test");
-    expect(privacyPageView(t, { signInOn: false, contactUrl: undefined }).contact).toBeNull();
-    expect(
-      privacyPageView(t, { signInOn: false, contactUrl: "https://example.test/contact" }).contact,
-    ).toEqual({
+    const contact = (contactUrl: string | undefined) => privacyPageView(t, { contactUrl }).contact;
+    expect(contact(undefined)).toBeNull();
+    expect(contact("javascript:alert(1)")).toBeNull();
+    expect(contact("mailto:hi@example.test")?.href).toBe("mailto:hi@example.test");
+    expect(contact("https://example.test/contact")).toEqual({
       title: "<contact.title>",
       text: "<contact.text>",
       link: "<contact.link>",

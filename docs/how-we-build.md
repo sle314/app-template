@@ -22,7 +22,7 @@ them.
 | Framework | Next.js 16 (App Router, `cacheComponents`), React 19 | Server rendering when needed; static pages for free when not. Every app has the same shape. |
 | Styling | Tailwind 4, `globals.css` theme tokens (light + dark) | No config file; tokens shared with shadcn. |
 | Components | shadcn/ui, `base-nova` style on **Base UI** | Primitives are copied into `src/shared/ui` and owned, not imported. Base UI rather than Radix. |
-| Text | next-intl, `messages/en.json`, ICU plurals | Every word is in one file (the root error page's in `messages/en/error.json`, so it can load them alone), so copy is easy to review and to translate. |
+| Text | next-intl, `messages/en.json`, ICU plurals | Every word is in one file (the root error page's in `messages/en/error.json`, so it can load them alone, and sign-in's in `messages/en/account.json`), so copy is easy to review and to translate. |
 | Lint and format | Biome, plus GritQL plugins in `site/lint/` | One fast tool. The plugins enforce the component rules below. |
 | Types | TypeScript 7, strict, `noUncheckedIndexedAccess` | No `any`, no ignores. |
 | Unit tests | Vitest | Each `*.test.ts` sits beside its code. They cover what would hurt if it broke and the common cases, not every input (AGENTS.md "Code"): a suite that grows for every little thing gets slow and stops being kept up. |
@@ -47,13 +47,13 @@ scripts/semgrep.sh   Semgrep's default rules, pinned image
 .claude/             settings (deny .env and git push) and the lint-on-edit hook
 .github/             site CI, Semgrep, deploy, security-only Dependabot
 site/                the Next.js app
-  messages/          interface text (en.json; en/error.json for the root error page)
+  messages/          interface text (en.json; en/error.json for the root error page, en/account.json for sign-in)
   lint/*.grit        component-file, style-file and interface-text rules (+ their tests)
   e2e/               Playwright specs
   src/app/           routes only: load data, compose the page
   src/<feature>/     everything else, grouped by feature, not by kind
   src/layout/        root layout parts, header, footer, theme
-  src/account/       Google sign-in, off until keyed (README "Remove sign-in" takes it out)
+  src/account/       Google sign-in, off until keyed (`scripts/remove-sign-in.sh` takes it out)
   src/privacy/       the privacy page
   src/shared/        cross-feature parts; shared/ui holds shadcn primitives
   src/i18n/          locale, next-intl request config, typed messages

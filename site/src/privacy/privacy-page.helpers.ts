@@ -2,20 +2,25 @@ import type { Translate } from "@/i18n/index";
 import { siteAddress } from "@/shared/site-url";
 
 type Part = "kept" | "hosting";
-type PrivacyText = Translate<
-  | `${Part | "contact"}.${"title" | "text"}`
-  | "contact.link"
-  | `signIn.${"title" | "text" | "cookiesTitle" | "cookiesText"}`
->;
+type PrivacyText = Translate<`${Part | "contact"}.${"title" | "text"}` | "contact.link">;
+
+export interface PrivacySectionView {
+  key: string;
+  title: string;
+  text: string;
+}
 
 export const PRIVACY = "/privacy";
 const CONTACT_PROTOCOLS = ["http:", "https:", "mailto:"];
 
-/** The privacy page's sections, in order: the sign-in ones only while sign-in is on, then how
- * to ask about it when a contact is set. */
+/** The privacy page's sections, in order: what the site keeps, what each feature that keeps
+ * more adds, hosting, then how to ask about it when a contact is set. */
 export function privacyPageView(
   t: PrivacyText,
-  { signInOn, contactUrl }: { signInOn: boolean; contactUrl: string | undefined },
+  {
+    featureSections = [],
+    contactUrl,
+  }: { featureSections?: PrivacySectionView[]; contactUrl: string | undefined },
 ) {
   const contactHref = siteAddress(
     contactUrl,
@@ -23,12 +28,8 @@ export function privacyPageView(
     CONTACT_PROTOCOLS,
   )?.href;
   const part = (key: Part) => ({ key, title: t(`${key}.title`), text: t(`${key}.text`) });
-  const signIn = [
-    { key: "signIn", title: t("signIn.title"), text: t("signIn.text") },
-    { key: "cookies", title: t("signIn.cookiesTitle"), text: t("signIn.cookiesText") },
-  ];
   return {
-    sections: [part("kept"), ...(signInOn ? signIn : []), part("hosting")],
+    sections: [part("kept"), ...featureSections, part("hosting")],
     contact: contactHref
       ? {
           title: t("contact.title"),
