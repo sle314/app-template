@@ -1,3 +1,4 @@
+import { AUTH_BASE_PATH, SESSION_PATH } from "@/account/auth-paths";
 import { signedInStore } from "@/account/signed-in-store";
 import { errorMessage } from "@/shared/error-message";
 
@@ -30,6 +31,6 @@ export function createSessionCheck(
 }
 
 export const checkSession = createSessionCheck(
-  (signal) => fetch("/api/auth/get-session", { cache: "no-store", signal }),
+  (signal) => fetch(`${AUTH_BASE_PATH}${SESSION_PATH}`, { cache: "no-store", signal }),
   signedInStore.publish,
 );

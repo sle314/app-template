@@ -2,17 +2,18 @@ import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { createAuthMiddleware, formCsrfMiddleware } from "better-auth/api";
 import type { GoogleOptions } from "better-auth/social-providers";
+import { AUTH_BASE_PATH, SESSION_PATH } from "@/account/auth-paths";
+import { SIGN_IN_FAILED } from "@/account/sign-in-error-notice.helpers";
 import type { SignInSettings } from "@/account/sign-in-settings";
 import { SIGNED_IN_HINT } from "@/account/signed-in-hint";
 
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
-const BASE_PATH = "/api/auth";
 /** All a Google sign-in needs. The rest (updating or deleting the user, accounts, other
  * sessions) is left out, chiefly so no visitor can set their own `owner`. */
-const SERVED = new Set(["/sign-in/social", "/get-session", "/sign-out", "/ok", "/error"]);
+const SERVED = new Set(["/sign-in/social", SESSION_PATH, "/sign-out", "/ok", "/error"]);
 const CALLBACK = "/callback/";
 /** Where a failure Better Auth can't send back to the page lands; the marker shows the notice. */
-export const SIGN_IN_FAILED_URL = "/?signInFailed=1";
+const SIGN_IN_FAILED_URL = `/?${SIGN_IN_FAILED}=1`;
 
 /** The id the app keys a visitor by: stable across sign-ins, unlike Better Auth's own user id,
  * which is new at every sign-in with no database. */
@@ -23,7 +24,7 @@ export const ownerOf = (googleSub: string): string => `google:${googleSub}`;
 export function createAuth(settings: SignInSettings, google: Partial<GoogleOptions> = {}) {
   return betterAuth({
     secret: settings.secret,
-    basePath: BASE_PATH,
+    basePath: AUTH_BASE_PATH,
     baseURL: settings.baseURL,
     // With no database Better Auth would re-issue the cookies, good for another 30 days, on a
     // read in a session's last 6 days; off, a session ends 30 days after sign-in, as /privacy says.
@@ -85,7 +86,7 @@ export function createAuth(settings: SignInSettings, google: Partial<GoogleOptio
           await ctx.context.internalAdapter.deleteUser(newSession.user.id);
           return;
         }
-        const ended = ctx.path === "/get-session" && ctx.context.returned === null;
+        const ended = ctx.path === SESSION_PATH && ctx.context.returned === null;
         if (ctx.path === "/sign-out" || ended) {
           ctx.setCookie(SIGNED_IN_HINT, "", { ...hint, maxAge: 0 });
         }
@@ -104,14 +105,11 @@ const REFUSED_SESSION_OPTIONS = ["disableCookieCache", "disableRefresh"];
 /** Answers a request to the sign-in routes, or 404 for one sign-in doesn't need. */
 export function answer(auth: Auth, request: Request): Promise<Response> | Response {
   const url = new URL(request.url);
-  const path = url.pathname.slice(BASE_PATH.length);
+  const path = url.pathname.slice(AUTH_BASE_PATH.length);
   if (!SERVED.has(path) && !path.startsWith(CALLBACK)) {
     return new Response(null, { status: 404 });
   }
-  if (
-    path === "/get-session" &&
-    REFUSED_SESSION_OPTIONS.some((name) => url.searchParams.has(name))
-  ) {
+  if (path === SESSION_PATH && REFUSED_SESSION_OPTIONS.some((name) => url.searchParams.has(name))) {
     return new Response(null, { status: 400 });
   }
   return auth.handler(request);
