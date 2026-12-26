@@ -116,13 +116,16 @@ in, through Better Auth's own API, with its Origin and CSRF checks on as in prod
 
 For an app with no accounts: from a clean working tree, run `scripts/remove-sign-in.sh`. It
 deletes `site/src/account/`, `site/src/app/api/auth/`, sign-in's messages
-(`site/messages/en/account.json`), the rate limiter if nothing else uses it, and better-auth;
-takes out the few lines that reach them (the header, `/privacy`, the client namespaces, the
-blanked keys for e2e, `.env.example`); drops this section, the one before it and AGENTS.md's
-"Sign-in"; then deletes itself and lists what still mentions sign-in, mostly docs
-(AGENTS.md's `asOwner` bullet, how-we-build's sign-in row, credit and `src/account/` line), to
-edit by hand. `/privacy`, the footer and `e2e/sign-in-off.spec.ts` stay. Then
-`scripts/check.sh` should pass.
+(`site/messages/en/account.json`), `site/e2e/sign-in-off.spec.ts`, the rate limiter if
+nothing else uses it, and better-auth; takes out the few lines that reach them (the header,
+`/privacy`, the client namespaces, the blanked keys for e2e, `.env.example`); drops this
+section, the one before it, AGENTS.md's "Sign-in" section and `asOwner` bullet, and the docs'
+pointers to the script and `src/account/`. It stops at the first edit that finds nothing to
+change. Then it deletes itself and lists the lines that still mention sign-in, to edit by
+hand: how-we-build's credit, Text and Sign-in rows, `messages/` line and the route-handler
+and secrets notes, AGENTS.md's messages and `useStore` bullets, and the comment in
+`site/src/i18n/messages.ts`. AGENTS.md's note on carrying sign-in fixes to the template can
+stay. `/privacy` and the footer stay too. Then `scripts/check.sh` should pass.
 
 ## Licence
 

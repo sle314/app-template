@@ -11,29 +11,45 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-# Fails rather than going on when a pattern no longer matches, so a template change that moves
+# Each substitution must change the file, or the script stops, so a template change that moves
 # a seam shows up here instead of leaving sign-in half removed.
 edit() {
-  local file="$1" expression="$2" before
-  before="$(cat "$file")"
-  perl -0pi -e "$expression" "$file"
-  if [[ "$(cat "$file")" == "$before" ]]; then
-    echo "remove-sign-in: found nothing to change in $file for: $expression" >&2
-    exit 1
-  fi
+  local file="$1" expression before
+  shift
+  for expression in "$@"; do
+    before="$(cat "$file")"
+    perl -0pi -e "$expression" "$file"
+    if [[ "$(cat "$file")" == "$before" ]]; then
+      echo "remove-sign-in: found nothing to change in $file for: $expression" >&2
+      exit 1
+    fi
+  done
 }
 
-git rm -rq site/src/account site/src/app/api/auth site/messages/en/account.json
+git rm -rq site/src/account site/src/app/api/auth site/messages/en/account.json \
+  site/e2e/sign-in-off.spec.ts
 
-edit site/src/layout/site-header.tsx 's/^import \{ HeaderAccount \} from "\@\/account";\n//m; s/^\s*<HeaderAccount \/>\n//m'
-edit site/src/app/privacy/page.tsx 's/^import \{ accountPrivacySections \} from "\@\/account";\n//m; s/^\s*featureSections: await accountPrivacySections\(\),\n//m'
-edit site/src/i18n/messages.ts 's/^import account from .*\n//m; s/\.\.\.account, //'
+edit site/src/layout/site-header.tsx \
+  's/^import \{ HeaderAccount \} from "\@\/account";\n//m' \
+  's/^\s*<HeaderAccount \/>\n//m'
+edit site/src/app/privacy/page.tsx \
+  's/^import \{ accountPrivacySections \} from "\@\/account";\n//m' \
+  's/^\s*featureSections: await accountPrivacySections\(\),\n//m'
+edit site/src/i18n/messages.ts 's/^import account from .*\n//m' 's/\.\.\.account, //'
 edit site/src/i18n/index.ts 's/^\s*"account",\n//m'
 edit site/.env.example 's/^# Google sign-in.*?^# BETTER_AUTH_URL=.*?\n\n//ms'
 edit site/package.json 's/env BETTER_AUTH_SECRET= GOOGLE_CLIENT_ID= GOOGLE_CLIENT_SECRET= //'
 edit site/playwright.config.ts 's/^\s*\/\/ Sign-in stays off.*?^\s*env: \{ BETTER_AUTH_SECRET.*?\n//ms'
-edit AGENTS.md 's/^## Sign-in\n.*?(?=^## )//ms; s/, sign-in off$//m'
-edit README.md 's/^## Hook up Google sign-in\n.*?(?=^## Licence)//ms; s/^# unless the app needs accounts.*\n//m; s/ with sign-in off, whatever `.env.local` holds//'
+edit AGENTS.md \
+  's/^## Sign-in\n.*?(?=^## )//ms' \
+  's/, sign-in off$//m' \
+  's/^- Every export of a `"use server"` file.*?(?=^- )//ms' \
+  's/, as `account\/session-check\.ts` does\./\./'
+edit README.md \
+  's/^## Hook up Google sign-in\n.*?(?=^## Licence)//ms' \
+  's/^# unless the app needs accounts.*\nscripts\/remove-sign-in\.sh\n//m' \
+  's/ with sign-in off, whatever `.env.local` holds//'
+edit docs/how-we-build.md 's/^scripts\/remove-sign-in\.sh .*\n//m' 's/^  src\/account\/ .*\n//m'
 
 if ! git grep -q "shared/rate-limiter" -- site/src ':!site/src/shared/rate-limiter.test.ts'; then
   git rm -q site/src/shared/rate-limiter.ts site/src/shared/rate-limiter.test.ts
@@ -44,7 +60,8 @@ git rm -q scripts/remove-sign-in.sh
 
 echo
 echo "Sign-in is out. What still mentions it, mostly docs, to edit by hand:"
-git grep -n -e "account/" -e "@/account" -e accountPrivacy -e better-auth -e signInOn -e asOwner \
-  -e BETTER_AUTH -e GOOGLE_CLIENT -e remove-sign-in -- ':!*.lock' ':!*lock.yaml' || echo "(nothing)"
+git grep -n -i -e "account/" -e "@/account" -e accountPrivacy -e better-auth -e "better auth" \
+  -e account.json -e signInOn -e asOwner -e "sign-in" -e "signed-in" -e BETTER_AUTH \
+  -e GOOGLE_CLIENT -- ':!*.lock' ':!*lock.yaml' || echo "(nothing)"
 echo
 echo "Then run scripts/check.sh."
