@@ -13,7 +13,7 @@ The dev site runs on port 3000. The user runs the dev site themselves.
 ## Commands
 
 `scripts/check.sh` runs everything CI runs, in order (`scripts/check.sh site`, `hooks` or
-`semgrep` for one part, `--quick` to leave out the audit, build and browser tests). Run it before calling work done.
+`semgrep` for one part, `--quick` to leave out the audit, build and browser tests).
 
 ```sh
 # site/
@@ -21,14 +21,16 @@ pnpm check                      # Biome, TypeScript, Vitest
 pnpm e2e:build && pnpm e2e      # Playwright, against a production build, sign-in off
 ```
 
-Commit hooks (prek: Biome, tsc) only format, lint and type-check; the pre-push hook adds the tests and
-Semgrep; the build and e2e run in CI and `scripts/check.sh`. Never skip a hook.
+Commit hooks (prek: Biome, tsc) only format, lint and type-check; the pre-push hook adds the
+tests and Semgrep; the build and e2e run in CI and `scripts/check.sh`. Never skip a hook.
 `.claude/settings.json` denies Claude's Read and Edit tools on real `.env` files (`.env`,
 `.env.local`, `.env.*.local`, `.env.production`, `.env.development`, `.env.test`,
 `.env.hosted`) and denies `git push`, also after `-C`, `-c`, `-P`, `--no-pager`, `--git-dir=`
-or `--work-tree=` (an option it doesn't list gets through). A shell command can still read those files: the rule guards against accidents, it is not a wall. Don't work around it, ask. After each edit, `.claude/hooks/lint-edited-file.py` formats and
-lints that file and hands back what it can't fix: fix it before moving on. Its tests are in
-`.claude/hooks/tests/` (`scripts/check.sh hooks`).
+or `--work-tree=` (an option it doesn't list gets through). A shell command can still read
+those files: the rule guards against accidents, it is not a wall. Don't work around it, ask.
+After each edit, `.claude/hooks/lint-edited-file.py` formats and lints that file and hands
+back what it can't fix: fix it before moving on. Its tests are in `.claude/hooks/tests/`
+(`scripts/check.sh hooks`).
 
 `site/AGENTS.md` is written by `next dev`; leave it as it is. This Next.js is newer than
 most training data: read `site/node_modules/next/dist/docs/` before using a Next API.
@@ -104,16 +106,17 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 - Every export of a `"use server"` file is a public endpoint anyone can call: each one goes
   through `asOwner` (`site/src/account/owner-action.ts`: signed-in owner, a per-owner rate
   limit, never a thrown error), and each actions file's test calls every export signed out
-  and checks nothing ran. `site/src/account/actions.ts` and its test are the example to copy.
+  and checks each answers `SIGNED_OUT`. `site/src/account/actions.ts` and its test are the
+  example to copy.
 - Ask before adding a dependency.
 
 ## Sign-in
 
 - Google sign-in through Better Auth with no database (`site/src/account/create-auth.ts`), on
   only when `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are all set
-  (`sign-in-settings.ts`; in production also `SITE_URL` or `BETTER_AUTH_URL`). Off, there is no button, `/api/auth/*` answers 404, and
-  `currentOwner()` is null without building anything. README "Hook up Google sign-in" has the
-  user's steps.
+  (`sign-in-settings.ts`; in production also `SITE_URL` or `BETTER_AUTH_URL`). Off, there is
+  no button, `/api/auth/*` answers 404, and `currentOwner()` is null without building
+  anything. README "Hook up Google sign-in" has the user's steps.
 - A visitor is their owner id, `google:<Google's sub>`, set from the Google profile in the
   user field `owner`. Never key anything by Better Auth's `user.id`, which is new at every
   sign-in without a database. Server code asks `currentOwner()` (`account/session.ts`), which
@@ -131,7 +134,6 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   can't set cookies, as there is no `nextCookies` plugin; add it only for a server action
   that signs in or out, and then clear the hint on HTTP requests alone (`ctx.request`), or
   every server action's session read drops the router's cache.
-- Every server action goes through `asOwner` (the bullet under "Code").
 - e2e runs with sign-in off only (`e2e/sign-in-off.spec.ts`); signing in is covered by the
   unit tests in `create-auth.test.ts`, which sign in through Better Auth's API. No test calls
   Google, and no test secret is committed.
@@ -179,11 +181,10 @@ as it needs a class; library parts such as Base UI's `Popover.Popup` too. Size a
 from a wrapping element rather than a `className` on it, and check the result in the
 browser: `cn` does let a later class win a Tailwind conflict, but a primitive's classes
 often sit on inner parts a `className` can't reach (a slider's track and thumb), and its own
-classes are its design. Add primitives
-with `pnpm exec shadcn add <name>` (they land in `src/shared/ui`, any hook they bring in `src/shared`); delete a
-new primitive's `outline-none`, which hides the focus outline `globals.css` gives links and
-buttons. Route files load
-their data; their markup follows the same rule, in `<feature>/<route>-page.style.tsx`
+classes are its design. Add primitives with `pnpm exec shadcn add <name>` (they land in
+`src/shared/ui`, any hook they bring in `src/shared`); delete a new primitive's
+`outline-none`, which hides the focus outline `globals.css` gives links and buttons. Route
+files load their data; their markup follows the same rule, in `<feature>/<route>-page.style.tsx`
 beside its view functions in `<route>-page.helpers.ts`, imported only by that route's files
 (`layout/root.style.tsx`, the root layout's, also serves the root error and not-found
 pages). `site/lint/style-file.grit` checks every style file and `component-file.grit` every
