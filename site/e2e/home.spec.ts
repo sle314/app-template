@@ -16,12 +16,18 @@ test.describe("with the system in dark", () => {
 
     const html = page.locator("html");
     await expect(html).toHaveClass(/dark/);
-    await page.getByRole("button", { name: t("theme.toggle", { current: "system" }) }).click();
+    const system = t("theme.system");
+    const light = t("theme.light");
+    await page
+      .getByRole("button", { name: t("theme.switch", { current: system, next: light }) })
+      .click();
     await expect(html).not.toHaveClass(/dark/);
 
     await page.reload();
     await expect(html).not.toHaveClass(/dark/);
-    await page.getByRole("button", { name: t("theme.toggle", { current: "light" }) }).click();
+    await page.getByRole("button", { name: t("theme.choose") }).click();
+    await page.getByRole("menuitemradio", { name: t("theme.dark") }).click();
     await expect(html).toHaveClass(/dark/);
+    await expect(page.getByRole("menu")).toBeHidden();
   });
 });

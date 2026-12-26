@@ -6,9 +6,10 @@ import { t } from "./text";
 test("without sign-in's keys, the header has no account button", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: t("home.title") })).toBeVisible();
-  // The theme toggle alone; hidden too, as the account button hides until the page has run.
+  // The theme switcher's two buttons alone; hidden too, as the account button hides until the
+  // page has run.
   await expect(page.getByRole("banner").getByRole("button", { includeHidden: true })).toHaveCount(
-    1,
+    2,
   );
 });
 
