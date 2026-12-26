@@ -58,7 +58,7 @@ and commit both; its `.npmrc` makes npm, from Node 26 on, take only releases a w
 in `site/`). Vercel's own Git builds are
 off (`site/vercel.json`), so nothing unchecked deploys. Once per app:
 
-1. `cd site && npx vercel@69.4.0 link` (creates the Vercel project; set its root directory to `site`).
+1. `cd site && npx vercel@69.5.1 link` (creates the Vercel project; set its root directory to `site`).
    Server code runs in `fra1` (Frankfurt, `regions` in `site/vercel.json`); pick the region
    nearest the app's users.
 2. In GitHub, add an environment `production` with the secrets `VERCEL_TOKEN`,
