@@ -32,7 +32,7 @@ export function ThemeMenuTrigger(
   return (
     <Menu.Trigger
       {...props}
-      className="inline-flex h-8 w-5 items-center justify-center rounded-lg rounded-l-none text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground"
+      className="inline-flex h-8 w-6 items-center justify-center rounded-lg rounded-l-none text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground"
     >
       <ChevronDown className="size-3.5" />
     </Menu.Trigger>
