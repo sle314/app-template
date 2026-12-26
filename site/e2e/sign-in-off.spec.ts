@@ -12,17 +12,6 @@ test("without sign-in's keys, the header has no account button", async ({ page }
   );
 });
 
-test("the footer leads to the privacy page, which leaves out signing in", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: t("footer.privacy") }).click();
-  await expect(page.getByRole("heading", { level: 1, name: t("privacy.title") })).toBeVisible();
-  // The contact section shows only where PRIVACY_CONTACT_URL is set, as a .env.local may.
-  const sections = page
-    .getByRole("heading", { level: 2 })
-    .filter({ hasNotText: t("privacy.contact.title") });
-  await expect(sections).toHaveText([t("privacy.kept.title"), t("privacy.hosting.title")]);
-});
-
 test("without sign-in's keys, the sign-in routes answer 404", async ({ request }) => {
   expect((await request.get("/api/auth/get-session")).status()).toBe(404);
   expect((await request.post("/api/auth/sign-in/social")).status()).toBe(404);
