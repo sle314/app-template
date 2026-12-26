@@ -2,10 +2,9 @@ const WEB = ["http:", "https:"];
 
 /** Reads an address set in the environment; undefined when unset, and a warning rather than a
  * thrown error when it isn't one of `protocols`, which would otherwise break every page. */
-export function siteAddress(
+export function addressFromEnv(
   value: string | undefined,
-  invalidEvent = "site_url_invalid",
-  protocols = WEB,
+  { protocols = WEB, invalidEvent = "site_url_invalid" } = {},
 ): URL | undefined {
   if (!value) return undefined;
   const url = URL.parse(value);
@@ -15,4 +14,4 @@ export function siteAddress(
 }
 
 /** The site's public address, for absolute links in page metadata; unset, Next uses its own host. */
-export const metadataBase = siteAddress(process.env.SITE_URL);
+export const metadataBase = addressFromEnv(process.env.SITE_URL);

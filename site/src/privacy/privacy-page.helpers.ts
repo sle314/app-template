@@ -1,5 +1,5 @@
 import type { Translate } from "@/i18n/index";
-import { siteAddress } from "@/shared/site-url";
+import { addressFromEnv } from "@/shared/site-url";
 
 type Part = "kept" | "hosting";
 type PrivacyText = Translate<`${Part | "contact"}.${"title" | "text"}` | "contact.link">;
@@ -22,11 +22,10 @@ export function privacyPageView(
     contactUrl,
   }: { featureSections?: PrivacySectionView[]; contactUrl: string | undefined },
 ) {
-  const contactHref = siteAddress(
-    contactUrl,
-    "privacy_contact_url_invalid",
-    CONTACT_PROTOCOLS,
-  )?.href;
+  const contactHref = addressFromEnv(contactUrl, {
+    protocols: CONTACT_PROTOCOLS,
+    invalidEvent: "privacy_contact_url_invalid",
+  })?.href;
   const part = (key: Part) => ({ key, title: t(`${key}.title`), text: t(`${key}.text`) });
   return {
     sections: [part("kept"), ...featureSections, part("hosting")],

@@ -1,4 +1,4 @@
-import { siteAddress } from "@/shared/site-url";
+import { addressFromEnv } from "@/shared/site-url";
 
 export interface SignInSettings {
   secret: string;
@@ -25,7 +25,7 @@ export function signInSettings(
     if (missing.length < KEYS.length) console.warn("sign_in_off_keys_missing", { missing });
     return null;
   }
-  const baseURL = siteAddress(env.SITE_URL)?.origin ?? (env.BETTER_AUTH_URL || undefined);
+  const baseURL = addressFromEnv(env.SITE_URL)?.origin ?? (env.BETTER_AUTH_URL || undefined);
   // Without it Better Auth builds Google's callback from the request's Host header.
   if (!baseURL && env.NODE_ENV === "production") {
     console.warn("sign_in_off_site_url_missing");
