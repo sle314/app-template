@@ -9,13 +9,13 @@ import { RootBody, RootHtml, RootMain, SkipLink } from "@/layout/root.style";
 import { SiteFooter } from "@/layout/site-footer";
 import { SiteHeader } from "@/layout/site-header";
 import { ThemeScript } from "@/layout/theme-script";
-import { metadataBase } from "@/shared/site-url";
+import { imageBase } from "@/shared/site-url";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("site");
   return {
-    metadataBase,
+    metadataBase: imageBase,
     title: { default: t("name"), template: `%s · ${t("name")}` },
     description: t("description"),
     openGraph: { siteName: t("name"), type: "website", description: t("description") },
