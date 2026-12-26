@@ -66,7 +66,8 @@ off (`site/vercel.json`), so nothing unchecked deploys. Once per app:
    A private repo on GitHub Free gets no environment secrets: add the three as repository
    secrets instead. The workflow reads either.
 3. In GitHub → Settings → Advanced Security, turn on Dependabot alerts and Dependabot
-   security updates. Without them the security-only `.github/dependabot.yml` opens no PRs.
+   security updates. Without them `.github/dependabot.yml` opens no npm PRs: for npm it is
+   security-only. GitHub Actions get one grouped version PR a month.
 
 ## Hook up Google sign-in
 

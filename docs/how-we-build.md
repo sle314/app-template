@@ -45,7 +45,7 @@ docs/
 scripts/check.sh     everything CI runs, locally
 scripts/semgrep.sh   Semgrep's default rules, pinned image
 .claude/             settings (deny .env and git push) and the lint-on-edit hook
-.github/             site CI, Semgrep, deploy, security-only Dependabot
+.github/             site CI, Semgrep, deploy, Dependabot (security-only for npm, monthly for Actions)
 site/                the Next.js app
   messages/          interface text (en.json; en/error.json for the root error page, en/account.json for sign-in)
   lint/*.grit        component-file, style-file and interface-text rules (+ their tests)
