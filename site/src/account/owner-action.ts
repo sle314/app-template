@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { currentOwner } from "@/account/session";
 import { errorMessage } from "@/shared/error-message";
-import type { rateLimiter } from "@/shared/rate-limiter";
+import type { RateLimiter } from "@/shared/rate-limiter";
 
 // Not a "use server" file on purpose: nothing here may become a public endpoint.
 
@@ -24,7 +24,7 @@ export function ownerActions({
   limiter,
 }: {
   events: OwnerActionEvents;
-  limiter: ReturnType<typeof rateLimiter>;
+  limiter: RateLimiter;
 }) {
   /** Runs `run` for the signed-in owner; signed out, nothing runs. */
   async function asOwner<Outcome>(
@@ -33,7 +33,7 @@ export function ownerActions({
   ): Promise<Outcome | typeof SIGNED_OUT | OwnerRefusal> {
     const owner = await currentOwner();
     if (!owner) return SIGNED_OUT;
-    if (!limiter.allow(owner, Date.now())) {
+    if (!(await limiter.allow(owner, Date.now()))) {
       console.warn(events.rateLimited, { action });
       return { refused: "rateLimited" };
     }

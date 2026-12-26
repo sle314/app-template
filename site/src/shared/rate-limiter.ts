@@ -1,3 +1,11 @@
+/** Counts each client's requests against an allowance. Async, so a store shared between server
+ * instances can stand in for the in-memory one. */
+export interface RateLimiter {
+  /** Counts a request from `client`, answering whether it is within the limit; one over it is
+   * refused and not counted. */
+  allow(client: string, now: number): Promise<boolean>;
+}
+
 /** Allows each client `limit` requests per fixed window, kept in memory: each server
  * instance counts on its own. At most `maxClients` are remembered, the oldest forgotten first. */
 export function rateLimiter({
@@ -8,7 +16,7 @@ export function rateLimiter({
   limit: number;
   windowMs: number;
   maxClients?: number;
-}) {
+}): RateLimiter {
   const windows = new Map<string, { start: number; count: number }>();
   const expired = (start: number, now: number) => now - start >= windowMs;
 
@@ -33,9 +41,7 @@ export function rateLimiter({
   }
 
   return {
-    /** Counts a request from `client`, saying whether it is within the limit; one over it is
-     * refused and not counted. */
-    allow(client: string, now: number): boolean {
+    async allow(client, now) {
       const window = windowOf(client, now);
       if (window.count >= limit) return false;
       window.count += 1;
