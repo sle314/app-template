@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { memoryStorage } from "@/shared/storage.fixture";
 import { createStoredChoice } from "@/shared/stored-choice";
+import { memoryStorage } from "@/testing/storage.fixture";
 
 const KEY = "test-choice";
 const CHOICES = ["off", "on"] as const;

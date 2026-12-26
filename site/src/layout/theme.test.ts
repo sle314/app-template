@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { memoryStorage } from "@/shared/storage.fixture";
+import { memoryStorage } from "@/testing/storage.fixture";
 
 type ThemeModule = typeof import("@/layout/theme");
 

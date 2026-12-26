@@ -23,12 +23,14 @@ In Claude Code, `/new-app <name>` does all of this. By hand:
 # Committed files only, so no .vercel link, .env file or build output comes along.
 mkdir ~/dev/<name> && git -C ~/dev/app-template archive HEAD | tar -x -C ~/dev/<name>
 cd ~/dev/<name> && git init -b main
-# rename: "app-template" in site/package.json and AGENTS.md, the site name and description
-# in site/messages/en.json; rewrite this README's opening for the new app
-# unless the app needs accounts, take sign-in out: scripts/remove-sign-in.sh ("Remove sign-in")
+# rename: "app-template" in site/package.json, AGENTS.md and LICENSE's copyright line, the
+# site name and description in site/messages/en.json; rewrite this README's opening for the
+# new app; keep docs/ideas.md's heading and empty its list
 cd site && pnpm install && cd .. && uvx prek install
 scripts/check.sh --quick
 git add -A && git commit -m "Start <name> from app-template"
+# unless the app needs accounts, take sign-in out ("Remove sign-in"), check and commit again
+scripts/remove-sign-in.sh
 ```
 
 ## Run it

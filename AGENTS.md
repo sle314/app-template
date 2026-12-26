@@ -46,9 +46,10 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   test per behaviour, not per input; one test that walks a flow beats many tiny ones. Keep the
   suite fast, and merge or delete a test that only repeats another. The rules below that ask
   for a specific test still hold.
-- Test data rows come from shared builders in `site/src/testing/` (`songRow("Title", {
-  plays: 3 })`): defaults for every field, the test naming only the ones it checks, so a new
-  column is one edit, not one per test.
+- Test fakes and data builders live in `site/src/testing/`, one `<name>.fixture.ts` each
+  (`memoryStorage()` in `storage.fixture.ts` is the example). A builder for a kind of row
+  gives every field a default and the test names only the ones it checks (`row("Title", {
+  plays: 3 })`), so a new column is one edit, not one per test.
 - Comments and logging: read `docs/comment-style.md` before writing or editing code, every
   time. It is short, and it is the only place those rules are written down.
 - Every interface text in `site/messages/en.json` (ICU, next-intl), except the `error`
@@ -57,7 +58,9 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   file; the Biome rule in `site/lint/interface-text.grit` rejects literal words in JSX.
   Biome skips `src/shared/ui`, so that rule never checks the primitives: move a new
   primitive's literal texts (such as a screen-reader-only "Close") to messages by hand.
-- Light and dark themes; pages work on phones; loading states for anything fetched.
+- Light and dark themes; pages work on phones; loading states for anything fetched (the
+  `.skeleton` class in `globals.css` draws a shimmering placeholder, still under reduced motion,
+  so give a box its size and that class).
 - Text sizes in rem, never px, so text follows the browser's font setting (line heights,
   letter spacing and boxes sized to hold text too); borders, outlines and shadows stay in px.
   `site/lint/style-file.grit` refuses `text-[…px]`, `leading-[…px]` and `tracking-[…px]`.
@@ -122,10 +125,12 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   unit tests in `create-auth.test.ts`, which sign in through Better Auth's API. No test calls
   Google, and no test secret is committed.
 - Once a page shows account data a write could put in the wrong account (another tab signed
-  in as someone else), add skywatch's account fingerprint (`accounts/account-fingerprint.ts`)
-  to the page and to `asOwner`. Once the app stores anything per owner, add a delete-account
-  action like on-air's `marks/actions.ts` and say so on `/privacy`; on-air's keyed hash of the
-  id (`account/person.ts`) is the choice when rows must not be tied back to a Google account.
+  in as someone else), give the page an account fingerprint, a short keyed hash (HMAC with the
+  server's secret) of the owner id, and have `asOwner` refuse a write whose fingerprint isn't
+  the signed-in owner's. Once the app stores anything per owner, add a delete-account action
+  that removes every row of the owner, and say so on `/privacy`. When rows must not be tied
+  back to a Google account, key them by an HMAC of the owner id with a key that never changes
+  rather than by the id.
 
 ## Site components
 
