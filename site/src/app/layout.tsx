@@ -1,11 +1,11 @@
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { clientMessages } from "@/i18n";
-import { RootBody, RootHtml, RootMain } from "@/layout/root.style";
+import { RootBody, RootHtml, RootMain, SkipLink } from "@/layout/root.style";
 import { SiteFooter } from "@/layout/site-footer";
 import { SiteHeader } from "@/layout/site-header";
 import { ThemeScript } from "@/layout/theme-script";
@@ -22,7 +22,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Copies of --background in globals.css; change both together.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+};
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  const t = await getTranslations("site");
   const messages = clientMessages(await getMessages());
   return (
     <RootHtml sans={GeistSans} mono={GeistMono}>
@@ -30,6 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <ThemeScript />
       </head>
       <RootBody>
+        <SkipLink>{t("skipToContent")}</SkipLink>
         <NextIntlClientProvider messages={messages}>
           <SiteHeader />
           <RootMain>{children}</RootMain>
