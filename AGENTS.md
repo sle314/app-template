@@ -18,7 +18,7 @@ The dev site runs on port 3000. The user runs the dev site themselves.
 ```sh
 # site/
 pnpm check                      # Biome, TypeScript, Vitest
-pnpm build && pnpm e2e          # Playwright, against a production build, sign-in off
+pnpm e2e:build && pnpm e2e      # Playwright, against a production build, sign-in off
 ```
 
 Commit hooks (prek: Biome, tsc) only format, lint and type-check; the pre-push hook adds the tests and
@@ -84,7 +84,8 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 - The content security policy in `site/next.config.ts` lets the browser load only from this
   site: an outside host it must reach (images, a browser-side fetch) goes into the matching
   directive. Every e2e test fails on a violation on any of its pages (`site/e2e/csp.ts`; import
-  `test` from there; a browser context a test makes itself needs `watchCspViolations`).
+  `test` from there; a browser context a test makes itself needs `watchCspViolations`, and a
+  page or context it closes, `flushAndClose`).
 - Every export of a `"use server"` file is a public endpoint anyone can call: each one goes
   through `asOwner` (`site/src/account/owner-action.ts`: signed-in owner, a per-owner rate
   limit, never a thrown error), and each actions file's test calls every export signed out

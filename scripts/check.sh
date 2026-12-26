@@ -27,11 +27,9 @@ if [[ "$part" == all || "$part" == site ]]; then
     # Not in --quick, the pre-push hook's run, so a push never waits on the registry.
     step "site: audit";         pnpm audit --audit-level=high
     step "Vercel CLI: audit";   npm audit --prefix "$root/.github/vercel" --audit-level=high
-    # Blank rather than unset, so keys in .env.local can't turn sign-in on for the tested build.
-    no_sign_in=(env BETTER_AUTH_SECRET= GOOGLE_CLIENT_ID= GOOGLE_CLIENT_SECRET=)
-    step "site: build";         "${no_sign_in[@]}" pnpm build
+    step "site: build";         pnpm e2e:build
     step "site: browser";       pnpm exec playwright install chromium firefox webkit
-    step "site: browser tests"; "${no_sign_in[@]}" pnpm e2e
+    step "site: browser tests"; pnpm e2e
   fi
 fi
 

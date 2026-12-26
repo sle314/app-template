@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Runs against a production build (`pnpm build` first).
+// Runs against a production build (`pnpm e2e:build` first).
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -26,5 +26,8 @@ export default defineConfig({
     url: "http://localhost:3100",
     // Never test a server left running from an older build.
     reuseExistingServer: false,
+    // Sign-in stays off even when .env.local holds its keys: Next keeps a variable already in the
+    // environment, even an empty one, over .env.local, and an empty one counts as unset.
+    env: { BETTER_AUTH_SECRET: "", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" },
   },
 });

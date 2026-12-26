@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "check": "biome check && pnpm typecheck && vitest run",
+    "e2e:build": "env BETTER_AUTH_SECRET= GOOGLE_CLIENT_ID= GOOGLE_CLIENT_SECRET= next build",
     "e2e": "playwright test"
   },
   "dependencies": {

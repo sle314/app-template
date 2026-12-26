@@ -42,7 +42,7 @@ pnpm dev            # http://localhost:3000
 | Command | Does |
 |---|---|
 | `pnpm check` | Biome, TypeScript, Vitest |
-| `pnpm build && pnpm e2e` | Playwright against a production build with sign-in off, so with none of its keys in `.env.local` (`scripts/check.sh` blanks them; once per machine first: `pnpm exec playwright install chromium firefox webkit`) |
+| `pnpm e2e:build && pnpm e2e` | Playwright against a production build with sign-in off, whatever `.env.local` holds (once per machine first: `pnpm exec playwright install chromium firefox webkit`) |
 | `pnpm format` | Biome fixes |
 | `scripts/check.sh` | everything CI runs, installing Playwright's browsers if needed (`--quick` skips the audit, build and e2e) |
 
@@ -126,7 +126,7 @@ For an app with no accounts. `/privacy`, the footer and `e2e/sign-in-off.spec.ts
   `server-only`.
 - `site/.env.example`: the sign-in lines, and "Google sign-in's callback" in the `SITE_URL`
   comment.
-- `scripts/check.sh`: the blanked keys (`no_sign_in`, `BETTER_AUTH_SECRET=` and the rest).
+- `site/package.json` (`e2e:build`) and `site/playwright.config.ts` (`webServer.env`): the blanked keys.
 - `AGENTS.md`: the "Sign-in" section, the `asOwner` bullet and ", sign-in off" in
   "Commands"; delete `site/src/shared/rate-limiter.ts` and its test unless something uses them.
 - `docs/how-we-build.md`: the sign-in row of the stack table, its credit, the
@@ -135,7 +135,7 @@ For an app with no accounts. `/privacy`, the footer and `e2e/sign-in-off.spec.ts
   the `pnpm e2e` row under "Run it".
 
 Then, from the repo's root, `git grep -n -e "account/" -e better-auth -e signInOn -e asOwner
--e no_sign_in -e privacy.signIn -e BETTER_AUTH -e GOOGLE_CLIENT` should find nothing (it
+-e privacy.signIn -e BETTER_AUTH -e GOOGLE_CLIENT` should find nothing (it
 searches committed files only, so not `node_modules` or `.next`; `git add` new files first),
 and `scripts/check.sh` should pass.
 

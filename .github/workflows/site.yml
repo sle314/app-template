@@ -55,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-site
-      - run: pnpm build
+      - run: pnpm e2e:build
       - id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       # The browser download is the slow part; the system libraries it needs are installed each run.

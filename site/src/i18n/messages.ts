@@ -1,5 +1,5 @@
-import error from "../../messages/en/error.json";
-import rest from "../../messages/en.json";
+import error from "../../messages/en/error.json" with { type: "json" };
+import rest from "../../messages/en.json" with { type: "json" };
 
 /**
  * Every interface text. The `error` namespace has its own file so the root error page, which
