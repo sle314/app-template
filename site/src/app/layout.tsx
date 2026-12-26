@@ -8,7 +8,7 @@ import { RootBody, RootHtml, RootMain } from "@/layout/root.style";
 import { SiteFooter } from "@/layout/site-footer";
 import { SiteHeader } from "@/layout/site-header";
 import { ThemeScript } from "@/layout/theme-script";
-import { metadataBase } from "@/shared/metadata-base";
+import { metadataBase } from "@/shared/site-url";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-sans", subsets: ["latin", "latin-ext"] });

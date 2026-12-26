@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { privacyPageView } from "@/privacy/privacy-page.helpers";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const t = (key: string) => `<${key}>`;
 const keys = (view: ReturnType<typeof privacyPageView>) => view.sections.map((s) => s.key);
@@ -18,7 +22,14 @@ describe("privacyPageView", () => {
     ]);
   });
 
-  it("offers a contact only when one is set", () => {
+  it("offers a contact only when a web or mailto address is set", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(
+      privacyPageView(t, { signInOn: false, contactUrl: "javascript:alert(1)" }).contact,
+    ).toBeNull();
+    expect(
+      privacyPageView(t, { signInOn: false, contactUrl: "mailto:hi@example.test" }).contact?.href,
+    ).toBe("mailto:hi@example.test");
     expect(privacyPageView(t, { signInOn: false, contactUrl: undefined }).contact).toBeNull();
     expect(
       privacyPageView(t, { signInOn: false, contactUrl: "https://example.test/contact" }).contact,
