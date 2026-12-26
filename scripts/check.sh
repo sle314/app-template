@@ -40,6 +40,7 @@ if [[ "$part" == all || "$part" == hooks ]]; then
   # The lint hook's tests run Biome from site/node_modules.
   step "hooks: install"; (cd "$root/site" && pnpm install --frozen-lockfile)
   step "hooks: tests";   (cd "$root" && python3 -m unittest discover -s .claude/hooks/tests)
+  step "remove-sign-in on a copy"; "$root/scripts/try-remove-sign-in.sh"
 fi
 
 if [[ "$part" == all || "$part" == semgrep ]]; then

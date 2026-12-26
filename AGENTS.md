@@ -30,7 +30,7 @@ or `--work-tree=` (an option it doesn't list gets through). A shell command can 
 those files: the rule guards against accidents, it is not a wall. Don't work around it, ask.
 After each edit, `.claude/hooks/lint-edited-file.py` formats and lints that file and hands
 back what it can't fix: fix it before moving on. Its tests are in `.claude/hooks/tests/`
-(`scripts/check.sh hooks`).
+(`scripts/check.sh hooks`, which also tries `scripts/remove-sign-in.sh` on a copy).
 
 `site/AGENTS.md` is written by `next dev`; leave it as it is. This Next.js is newer than
 most training data: read `site/node_modules/next/dist/docs/` before using a Next API.

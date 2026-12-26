@@ -36,6 +36,9 @@ jobs:
       - name: Lint hook tests
         working-directory: .
         run: python3 -m unittest discover -s .claude/hooks/tests
+      - name: remove-sign-in.sh runs on a copy
+        working-directory: .
+        run: scripts/try-remove-sign-in.sh
       # The deploy's CLI, installed as the deploy does, so a Dependabot bump is tried before it merges.
       - name: Vercel CLI installs and runs
         working-directory: .

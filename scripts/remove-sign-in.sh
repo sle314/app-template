@@ -44,11 +44,15 @@ edit AGENTS.md \
   's/^## Sign-in\n.*?(?=^## )//ms' \
   's/, sign-in off$//m' \
   's/^- Every export of a `"use server"` file.*?(?=^- )//ms' \
-  's/, as `account\/session-check\.ts` does\./\./'
+  's/, as `account\/session-check\.ts`\s+does\./\./'
 edit README.md \
   's/^## Hook up Google sign-in\n.*?(?=^## Licence)//ms' \
   's/^# unless the app needs accounts.*\nscripts\/remove-sign-in\.sh\n//m' \
   's/ with sign-in off, whatever `.env.local` holds//'
+edit AGENTS.md 's/, which also tries `scripts\/remove-sign-in\.sh`\s+on a copy//'
+edit scripts/check.sh 's/^\s*step "remove-sign-in on a copy".*\n//m'
+edit .github/workflows/site.yml \
+  's/^\s*- name: remove-sign-in\.sh runs on a copy\n\s*working-directory: \.\n\s*run: \S+\n//m'
 edit docs/how-we-build.md 's/^scripts\/remove-sign-in\.sh .*\n//m' 's/^  src\/account\/ .*\n//m'
 
 if ! git grep -q "shared/rate-limiter" -- site/src ':!site/src/shared/rate-limiter.test.ts'; then
@@ -56,7 +60,7 @@ if ! git grep -q "shared/rate-limiter" -- site/src ':!site/src/shared/rate-limit
 fi
 
 (cd site && pnpm remove better-auth && pnpm exec biome check --write --no-errors-on-unmatched src)
-git rm -q scripts/remove-sign-in.sh
+git rm -q scripts/remove-sign-in.sh scripts/try-remove-sign-in.sh
 
 echo
 echo "Sign-in is out. What still mentions it, mostly docs, to edit by hand:"
