@@ -82,8 +82,8 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   its background gets `forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]`.
 - A choice kept in `localStorage` goes through `createStoredChoice`
   (`site/src/shared/stored-choice.ts`): it keeps working for the page when storage refuses a
-  write and follows other tabs. Reach storage only through `pageStorage()`/`tabStorage()`
-  (`shared/page-storage.ts`), which answer null when the browser blocks site data. The theme
+  write and follows other tabs. Reach storage only through `pageStorage()`
+  (`shared/page-storage.ts`), which answers null when the browser blocks site data. The theme
   (`layout/theme.ts`) is the example. A hook reads any store React follows (a stored choice,
   the signed-in state) with `useStore` (`shared/use-store.ts`), not `useSyncExternalStore`.
   A stored value that isn't a choice (a draft, a list) is kept as JSON under one key: read

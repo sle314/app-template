@@ -8,7 +8,7 @@ export const addressOf = (url: URL) => `${url.pathname}${url.search}${url.hash}`
 
 /** Whether the address says a sign-in just failed or was cancelled. Only the app's own marker
  * counts: a bare `error` could come from anywhere. */
-export function signInFailed(search: string): boolean {
+function signInFailed(search: string): boolean {
   return new URLSearchParams(search).has(SIGN_IN_FAILED);
 }
 
