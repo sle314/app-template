@@ -7,7 +7,7 @@ import { clientMessages } from "@/i18n";
 import { RootBody, RootHtml, RootMain } from "@/layout/root.style";
 import { SiteFooter } from "@/layout/site-footer";
 import { SiteHeader } from "@/layout/site-header";
-import { themeScript } from "@/layout/theme";
+import { ThemeScript } from "@/layout/theme-script";
 import { metadataBase } from "@/shared/metadata-base";
 import "./globals.css";
 
@@ -29,8 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <RootHtml sans={sans} mono={mono}>
       <head>
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant script, no user input */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ThemeScript />
       </head>
       <RootBody>
         <NextIntlClientProvider messages={messages}>
