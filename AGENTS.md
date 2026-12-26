@@ -83,9 +83,11 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   (`site/src/i18n/index.ts`), or it gets no text in the browser; a unit test checks.
   The test only sees files that start with `"use client"`: a component without it that a
   client component imports needs its namespace added by hand.
-- Outside services go through one small client module per service (timeouts, errors turned
-  into typed results), never `fetch` scattered through components. Tests never call real
-  services.
+- Outside services go through one small client module per service, never `fetch` scattered
+  through components. It calls `fetchJson` (`site/src/shared/fetch-json.ts`: a timeout, and a
+  typed outcome for a success, an error status, a body that isn't JSON, or no answer, never a
+  thrown error) and turns that into what its callers need, as `account/session-check.ts`
+  does. Tests never call real services.
 - The content security policy in `site/next.config.ts` lets the browser load only from this
   site: an outside host it must reach (images, a browser-side fetch) goes into the matching
   directive. Every e2e test fails on a violation on any of its pages (`site/e2e/csp.ts`; import

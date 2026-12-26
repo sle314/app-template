@@ -1,6 +1,7 @@
 import { AUTH_BASE_PATH, SESSION_PATH } from "@/account/auth-paths";
 import { signedInStore } from "@/account/signed-in-store";
 import { errorMessage } from "@/shared/error-message";
+import { type FetchedJson, fetchJson } from "@/shared/fetch-json";
 
 /** How long the check may take before it is given up, until the next page load. */
 const CHECK_TIMEOUT_MS = 10_000;
@@ -10,27 +11,26 @@ const CHECK_TIMEOUT_MS = 10_000;
  * server clears the stale hint as it answers. It extends nothing: a session ends 30 days
  * after sign-in. A failure leaves the page as the hint said. */
 export function createSessionCheck(
-  readSession: (signal: AbortSignal) => Promise<Response>,
+  readSession: () => Promise<FetchedJson>,
   publish: (signedIn: boolean) => void,
 ) {
   let asked = false;
   return async (hinted: boolean): Promise<void> => {
     if (!hinted || asked) return;
     asked = true;
-    try {
-      const response = await readSession(AbortSignal.timeout(CHECK_TIMEOUT_MS));
-      if (!response.ok) {
-        console.warn("session_check_failed", { status: response.status });
-        return;
-      }
-      publish((await response.json()) !== null);
-    } catch (error) {
-      console.warn("session_check_failed", { error: errorMessage(error) });
-    }
+    const session = await readSession();
+    if (session.ok) publish(session.json !== null);
+    else if (session.failed === "network")
+      console.warn("session_check_failed", { error: errorMessage(session.error) });
+    else console.warn("session_check_failed", { status: session.status });
   };
 }
 
 export const checkSession = createSessionCheck(
-  (signal) => fetch(`${AUTH_BASE_PATH}${SESSION_PATH}`, { cache: "no-store", signal }),
+  () =>
+    fetchJson(`${AUTH_BASE_PATH}${SESSION_PATH}`, {
+      cache: "no-store",
+      timeoutMs: CHECK_TIMEOUT_MS,
+    }),
   signedInStore.publish,
 );
