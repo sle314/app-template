@@ -1,11 +1,10 @@
+import type { ExternalStore } from "@/shared/use-store";
+
 /** Whether the visitor is signed in, as far as this page knows: `unknown` until the page has
  * read the hint. */
 export type SignedIn = "unknown" | "signedIn" | "signedOut";
 
-export interface SignedInStore {
-  subscribe: (onChange: () => void) => () => void;
-  getSnapshot: () => SignedIn;
-  getServerSnapshot: () => SignedIn;
+export interface SignedInStore extends ExternalStore<SignedIn> {
   /** What the hint cookie or the session check says. */
   publish: (signedIn: boolean) => void;
 }

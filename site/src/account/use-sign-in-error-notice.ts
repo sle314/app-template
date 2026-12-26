@@ -1,9 +1,9 @@
-import { useSyncExternalStore } from "react";
 import {
   type AccountProblem,
   noticeOf,
   withoutSignInError,
 } from "@/account/sign-in-error-notice.helpers";
+import { type ExternalStore, useStore } from "@/shared/use-store";
 
 const dismissals = new Set<() => void>();
 
@@ -18,13 +18,16 @@ function subscribe(onChange: () => void): () => void {
 
 // Read from the address rather than useSearchParams, which would stop every page with the
 // header from being prerendered.
-const searchNow = () => window.location.search;
-const searchOnServer = () => "";
+const addressSearch: ExternalStore<string> = {
+  subscribe,
+  getSnapshot: () => window.location.search,
+  getServerSnapshot: () => "",
+};
 
 /** Shown for the page's own problem, or while the address carries the sign-in failure marker;
  * dismissing drops the marker from the address, so a reload doesn't bring the notice back. */
 export function useSignInErrorNotice(problem: AccountProblem | null, onDismissed: () => void) {
-  const notice = noticeOf(problem, useSyncExternalStore(subscribe, searchNow, searchOnServer));
+  const notice = noticeOf(problem, useStore(addressSearch));
   return {
     notice,
     shown: notice !== null,

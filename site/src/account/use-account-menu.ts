@@ -1,20 +1,17 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { signInUrls, throwIfRefused } from "@/account/account-menu.helpers";
 import { checkSession } from "@/account/session-check";
 import type { AccountProblem } from "@/account/sign-in-error-notice.helpers";
 import { hasSignedInHint } from "@/account/signed-in-hint";
 import { signedInStore } from "@/account/signed-in-store";
 import { errorMessage } from "@/shared/error-message";
+import { useStore } from "@/shared/use-store";
 
 // Loaded on press, so pages carry no sign-in client for a button most never press.
 const loadAuthClient = async () => (await import("@/account/auth-client")).authClient;
 
 export function useAccountMenu() {
-  const state = useSyncExternalStore(
-    signedInStore.subscribe,
-    signedInStore.getSnapshot,
-    signedInStore.getServerSnapshot,
-  );
+  const state = useStore(signedInStore);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<AccountProblem | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);

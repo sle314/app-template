@@ -77,7 +77,8 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   (`site/src/shared/stored-choice.ts`): it keeps working for the page when storage refuses a
   write and follows other tabs. Reach storage only through `pageStorage()`/`tabStorage()`
   (`shared/page-storage.ts`), which answer null when the browser blocks site data. The theme
-  (`layout/theme.ts`) is the example.
+  (`layout/theme.ts`) is the example. A hook reads any store React follows (a stored choice,
+  the signed-in state) with `useStore` (`shared/use-store.ts`), not `useSyncExternalStore`.
 - A `"use client"` component that reads a message namespace needs it in `CLIENT_NAMESPACES`
   (`site/src/i18n/index.ts`), or it gets no text in the browser; a unit test checks.
   The test only sees files that start with `"use client"`: a component without it that a
