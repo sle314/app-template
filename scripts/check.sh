@@ -27,6 +27,9 @@ if [[ "$part" == all || "$part" == site ]]; then
     # Not in --quick, the pre-push hook's run, so a push never waits on the registry.
     step "site: audit";         pnpm audit --audit-level=high
     step "Vercel CLI: audit";   npm audit --prefix "$root/.github/vercel" --audit-level=high
+    step "Vercel CLI: install and run"
+    npm ci --prefix "$root/.github/vercel" --ignore-scripts --no-audit --no-fund
+    "$root/.github/vercel/node_modules/.bin/vercel" --version
     step "site: build";         pnpm e2e:build
     step "site: browser";       pnpm exec playwright install chromium firefox webkit
     step "site: browser tests"; pnpm e2e
