@@ -11,7 +11,7 @@ them.
 | **Earlier, larger setups** | The habits: `AGENTS.md` per tree with `CLAUDE.md` pointing at it; comment rules kept in one doc that everything points at rather than repeats; logic split from styled parts; hooks that lint each edited file and feed the errors back to the agent; fast checks on commit, slow ones on push; security-only Dependabot; Actions pinned by SHA; a release-age cooldown on dependencies. |
 | **on-air** | The same ideas, simplified for a one-person project: Biome instead of ESLint + Prettier; the component split enforced by GritQL lint rules; next-intl for every word; `scripts/check.sh` as the one command that does what CI does; deploys from Actions only after checks pass. |
 | **skywatch**, **starspace** | Lovable prototypes ported onto this template. They proved it fits browser-only apps: one talks to an outside API, one does heavy work in a web worker. |
-| **Running the three** | Fixes general enough to bring back: a pinned e2e time zone and Firefox/WebKit runs for tagged tests (skywatch, starspace); the Button dimmed on `data-disabled` and the focus, live-region and forced-colours rules (all three); a shared store for choices kept in storage (skywatch); tests for the lint hook, the deploy's Vercel CLI from a lockfile, a static content security policy and a tighter `git push` deny (on-air); pnpm past a critical advisory and an audit in the checks (starspace). |
+| **Running the three** | Fixes general enough to bring back: a pinned e2e time zone and Firefox/WebKit runs for tagged tests (skywatch, starspace); the Button dimmed on `data-disabled` and the focus, live-region and forced-colours rules (all three); a shared store for choices kept in storage, `useStore`, `fetchJson`, the async rate limiter and `pageMetadata` (skywatch); e2e text built from the messages (starspace); tests for the lint hook, the deploy's Vercel CLI from a lockfile, a static content security policy and a tighter `git push` deny (on-air); pnpm past a critical advisory and an audit in the checks (starspace). |
 | **skywatch**, **on-air** (sign-in) | Two takes on Google sign-in, merged: on-air's stateless Better Auth with its route allowlist, hint cookie; skywatch's fail-closed `currentOwner`, `asOwner` with a rate limiter, signed-in store, sign-in error notice and Google console steps. |
 | **app-template** | on-air without its database and pipeline. Start here. |
 
@@ -44,6 +44,7 @@ docs/
   product.md         what the app is for (once there is an app)
 scripts/check.sh     everything CI runs, locally
 scripts/semgrep.sh   Semgrep's default rules, pinned image
+scripts/remove-sign-in.sh  takes sign-in out of an app without accounts, then deletes itself
 .claude/             settings (deny .env and git push) and the lint-on-edit hook
 .github/             site CI, Semgrep, deploy, Dependabot (security-only for npm, monthly for Actions)
 site/                the Next.js app
@@ -56,6 +57,7 @@ site/                the Next.js app
   src/account/       Google sign-in, off until keyed (`scripts/remove-sign-in.sh` takes it out)
   src/privacy/       the privacy page
   src/shared/        cross-feature parts; shared/ui holds shadcn primitives
+  src/testing/       test fakes and data builders, one <name>.fixture.ts each
   src/i18n/          locale, next-intl request config, typed messages
 ```
 
@@ -156,10 +158,17 @@ say plainly what they ran and what they didn't.
     skywatch is the reference: `site/src/accounts/logins.ts`, `site/db/logins.ts`,
     `site/db/migrate.ts`, `scripts/db-check.sh`, and its README "Accounts database" for the
     user's setup steps.
+  - One connection per server, made on first use and null while unconfigured; a failed statement's Postgres code read by one helper (`pgErrorCode`), and
+    one `logStoreFailure` that errors with a code (a refused statement is a bug) and warns
+    without one (the database couldn't be reached).
 - **An outside service with alternatives** (maps, routing, payments): put it behind a
   provider-neutral interface with one adapter per provider and one contract test every
   adapter passes, so changing provider touches one folder. skywatch's `routing/provider.ts`
   is the reference.
+- **A route handler of its own** (an API the page calls): refuse another site's page by its
+  `Sec-Fetch-Site` header and rate-limit by the client's address, read from `x-real-ip` or
+  the first `x-forwarded-for` hop, which Vercel sets.
+  Sign-in needs neither: Better Auth checks both itself.
 - **A Python part.** Follow on-air's `pipeline/`:
   - uv with `required-version`; ruff format and check; `ty`; pytest.
   - Its own CI workflow, and `check.sh pipeline`.

@@ -50,6 +50,11 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   (`memoryStorage()` in `storage.fixture.ts` is the example). A builder for a kind of row
   gives every field a default and the test names only the ones it checks (`row("Title", {
   plays: 3 })`), so a new column is one edit, not one per test.
+- Browser tests find elements by what a visitor reads, built from the messages with `t` from
+  `site/e2e/text.ts` (`t("home.click")`), never a literal or regex copy of the text, so a
+  copy edit can't leave a test passing on stale words. A test that reads computed styles
+  first awaits each of the element's `getAnimations()` `finished`: reduced motion shortens
+  an animation, it still runs to its last frame.
 - Comments and logging: read `docs/comment-style.md` before writing or editing code, every
   time. It is short, and it is the only place those rules are written down.
 - Every interface text in `site/messages/en.json` (ICU, next-intl), except the `error`
@@ -79,6 +84,9 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
   (`shared/page-storage.ts`), which answer null when the browser blocks site data. The theme
   (`layout/theme.ts`) is the example. A hook reads any store React follows (a stored choice,
   the signed-in state) with `useStore` (`shared/use-store.ts`), not `useSyncExternalStore`.
+  A stored value that isn't a choice (a draft, a list) is kept as JSON under one key: read
+  it through a type guard, remove and log one that fails it (this version could never read it),
+  and never throw from loading or saving, so a refusing browser only loses what it couldn't keep.
 - A `"use client"` component that reads a message namespace needs it in `CLIENT_NAMESPACES`
   (`site/src/i18n/index.ts`), or it gets no text in the browser; a unit test checks.
   The test only sees files that start with `"use client"`: a component without it that a
@@ -158,9 +166,10 @@ folder. For `panel-details.tsx`:
   `"use client"`, `await` or data loading. Only its own `panel-details.tsx` imports it; a
   route's style file only that route's files.
 - `use-panel-details.ts` holds the state, effects, refs, router calls and anything worked
-  out from them, and returns named values and handlers (`{ isOpen, open, close }`). A
-  file with several components has one hook or view function per component, all in its
-  one `use-<name>.ts` or `<name>.helpers.ts`.
+  out from them, and returns named values and handlers (`{ isOpen, open, close }`). A ref
+  for each item of a list comes from a callback cached per item, the same function on every
+  render, so React doesn't detach and re-attach it. A file with several components has one
+  hook or view function per component, all in its one `use-<name>.ts` or `<name>.helpers.ts`.
 - Other pure functions and constants go in `<name>.helpers.ts`, or the feature's existing
   module when one fits, with unit tests in `<name>.helpers.test.ts`.
 
