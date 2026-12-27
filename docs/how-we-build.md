@@ -100,8 +100,9 @@ in `lint/plugins.test.ts`), so it holds up whether a person or an agent wrote th
    `audit.ignore` in `pnpm-workspace.yaml`) and a comment beside it giving the reason and a
    date to look again.
 5. **Deploy (`deploy.yml`):** runs on push to `main` after all checks pass. It builds on
-   Vercel without domains and promotes the build only if `main` hasn't moved meanwhile. The
-   Vercel CLI comes from a committed lockfile (`.github/vercel/`), installed with `npm ci
+   Vercel without domains and promotes the build only if no later commit on `main` changes
+   the site meanwhile (a push of only `docs/` and Markdown starts no run,
+   `scripts/deploy-is-current.sh`). The Vercel CLI comes from a committed lockfile (`.github/vercel/`), installed with `npm ci
    --ignore-scripts` in a step that doesn't hold the token, so nothing resolves fresh next
    to it; Dependabot watches that lockfile, and CI installs and runs it on every change.
    Vercel's own Git deploys are off.

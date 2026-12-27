@@ -51,7 +51,8 @@ pnpm dev            # http://localhost:3000
 ## Deploy
 
 A push to `main` runs the checks, then `.github/workflows/deploy.yml` builds on Vercel and
-puts the build live, as long as `main` hasn't moved on meanwhile. It runs the Vercel CLI
+puts the build live, as long as no later commit on `main` changes the site meanwhile; a push
+of only `docs/` and Markdown runs nothing. It runs the Vercel CLI
 installed from `.github/vercel/package-lock.json` (to move to a newer CLI, change its version
 in `.github/vercel/package.json`, run `npm install --prefix .github/vercel --ignore-scripts`
 and commit both; its `.npmrc` makes npm, from Node 26 on, take only releases a week old, as
