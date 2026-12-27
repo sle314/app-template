@@ -7,10 +7,11 @@
 set -euo pipefail
 
 compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" \
-  --jq '.status, (.files | length), (.files[].filename)')
+  --jq '.status, (.files | length), (.files[] | .filename, (.previous_filename // empty))')
 status=$(sed -n 1p <<< "$compare")
 count=$(sed -n 2p <<< "$compare")
-# Keep in step with paths-ignore in deploy.yml.
+# Keep in step with paths-ignore in deploy.yml. A renamed file counts by both names, so moving
+# site code into docs/ still counts as changing the site.
 site_files=$(tail -n +3 <<< "$compare" | grep -Ev '^docs/|\.md$' || true)
 
 current=true
