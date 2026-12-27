@@ -26,6 +26,8 @@ cd ~/dev/<name> && git init -b main
 # rename: "app-template" in site/package.json, AGENTS.md and LICENSE's copyright line, the
 # site name and description in site/messages/en.json; rewrite this README's opening for the
 # new app; keep docs/ideas.md's heading and empty its list
+# draw the app's own mark in site/src/app/icon.svg, then make its other icons ("Icons")
+python3 -I scripts/app-icon.py
 cd site && pnpm install && cd .. && uvx prek install
 scripts/check.sh --quick
 git add -A && git commit -m "Start <name> from app-template"
@@ -47,6 +49,17 @@ pnpm dev            # http://localhost:3000
 | `pnpm e2e:build && pnpm e2e` | Playwright against a production build with sign-in off, whatever `.env.local` holds (once per machine first: `pnpm exec playwright install chromium firefox webkit`) |
 | `pnpm format` | Biome fixes |
 | `scripts/check.sh` | everything CI runs, installing Playwright's browsers if needed (`--quick` skips the audit, build and e2e) |
+
+## Icons
+
+`site/src/app/icon.svg` is the site's mark, the icon modern browsers show. The template's is a
+placeholder: draw each app its own, on a 32-unit square with the tile first (the home-screen
+icon stretches it to fill its square), and name it in its `<title>`. Then
+`python3 -I scripts/app-icon.py` draws `favicon.ico` (for browsers without SVG icons) and
+`apple-icon.png` (home screens, the tile filling the square) from it; run it again whenever the
+mark changes. It reads flat shapes only: `rect` (with `rx`), `circle`, `ellipse` and `polygon`,
+each with its own `#rgb` or `#rrggbb` fill and an optional `opacity` or `fill-opacity`, in plain
+numbers; it stops at a group, transform, stroke or style rather than draw it wrong.
 
 ## Deploy
 
