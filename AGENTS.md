@@ -68,6 +68,9 @@ most training data: read `site/node_modules/next/dist/docs/` before using a Next
 - Light and dark themes; pages work on phones; loading states for anything fetched (the
   `.skeleton` class in `globals.css` draws a shimmering placeholder, still under reduced motion,
   so give a box its size and that class).
+- A button that is off and says why marks itself `aria-disabled` (doing nothing when pressed),
+  not `disabled`, which takes it out of the focus order, so a screen reader never reads the
+  note its `aria-describedby` points to; keep its resting look on hover.
 - Text sizes in rem, never px, so text follows the browser's font setting (line heights,
   letter spacing and boxes sized to hold text too); borders, outlines and shadows stay in px.
   `site/lint/style-file.grit` refuses `text-[…px]`, `leading-[…px]` and `tracking-[…px]`.
